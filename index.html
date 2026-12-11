@@ -276,7 +276,22 @@
 
     .project-links {
       display: flex;
-      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      column-gap: 1rem;
+    }
+
+    /* Three links (case study, live demo, repo) may not fit next to the
+       language on narrow cards: keep each link on one line and let the
+       group drop below the language instead of squeezing */
+    .project-meta {
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+    }
+
+    .project-links a,
+    .language-badge {
+      white-space: nowrap;
     }
 
     /* ============================================================
@@ -1438,12 +1453,13 @@
         description:
           "Team project: an ETL pipeline with data validation into PostgreSQL / " +
           "PostGIS, a 28-endpoint FastAPI API, and a Streamlit map app with an " +
-          "AI assistant (MCP). Deployed on Render.",
+          "AI assistant (MCP). Live on Google Cloud Run.",
         language: "Python",
         tags: ["pandas", "PostgreSQL", "PostGIS", "FastAPI", "Streamlit", "Docker", "MCP"],
         status: "Completed",
         url: "https://github.com/DBSpring26/db-project-spring2026-cartracking-3neuronas",
         detailUrl: "car-tracking.html",
+        demoUrl: "https://cartracking-web-ggyctp2uqq-ue.a.run.app/",
         // Cover: map artwork with the title drawn on top by the page.
         image: "images/car-tracking/cover.svg",
         coverTitle: "car-tracking",
@@ -1515,7 +1531,7 @@
       badge.textContent = project.language;
       meta.appendChild(badge);
 
-      // Links group: optional case-study page + repo link.
+      // Links group: optional case-study page and live demo, then the repo.
       const links = document.createElement("div");
       links.className = "project-links";
 
@@ -1525,6 +1541,16 @@
         detail.textContent = "case study";
         detail.insertAdjacentHTML("beforeend", slideArrow('<path d="M5 12H19M12 19L19 12L12 5"/>', "right"));
         links.appendChild(detail);
+      }
+
+      if (project.demoUrl) {
+        const demo = document.createElement("a");
+        demo.href = project.demoUrl;
+        demo.target = "_blank";
+        demo.rel = "noopener noreferrer";
+        demo.textContent = "live demo";
+        demo.insertAdjacentHTML("beforeend", slideArrow('<path d="M17 17V7H7M17 7L7 17"/>', "up-right"));
+        links.appendChild(demo);
       }
 
       const link = document.createElement("a");
