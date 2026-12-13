@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Learning Portfolio for ICOM 5015 (Artificial Intelligence) at UPR Mayagüez: search, local search, adversarial search, constraint satisfaction and responsible use of generative AI. By Jorge Burgos." />
+  <title>AI Learning Portfolio · Jorge Burgos</title>
+
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="canonical" href="https://jorgeburgos.me/ai-portfolio.html" />
+
+  <!-- Link preview (LinkedIn, WhatsApp, Slack, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jorgeburgos.me/ai-portfolio.html" />
+  <meta property="og:title" content="AI Learning Portfolio · Jorge Burgos" />
+  <meta property="og:description" content="What I learned in ICOM 5015 (Artificial Intelligence), the evidence behind it, and what I will do next." />
+  <meta property="og:image" content="https://jorgeburgos.me/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jorge Burgos, Computer Engineering at UPRM: backend, data, automation, cloud" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Draw the "jb." logo once per browser session (skipped for reduced motion) -->
+  <script>
+    try {
+      if (
+        !sessionStorage.getItem("logoAnimated") &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.classList.add("logo-intro");
+        sessionStorage.setItem("logoAnimated", "1");
+      }
+    } catch (error) {
+      // Storage unavailable — show the logo without the animation.
+    }
+  </script>
+
+  <!-- Google Fonts: JetBrains Mono for headings/code, Inter for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    section {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Subtle fade-in on scroll (only animation on the page) */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .fade-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .typewriter-cursor {
+        animation: none;
+      }
+    }
+
+    .nav-back {
+      color: var(--text-muted);
+    }
+
+    .nav-back:hover,
+    .nav-back:focus-visible {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ============================================================
+       Hero
+       ============================================================ */
+    .hero {
+      padding: 4rem 0 3rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero .subtitle {
+      color: var(--text-muted);
+      max-width: 44rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-facts span::before {
+      content: "▸ ";
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       Prose + lists
+       ============================================================ */
+    .prose p {
+      color: var(--text-muted);
+      max-width: 46rem;
+      margin-bottom: 1rem;
+    }
+
+    .prose strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .feature-list {
+      list-style: none;
+      max-width: 46rem;
+    }
+
+    .feature-list li {
+      color: var(--text-muted);
+      padding-left: 1.4rem;
+      position: relative;
+      margin-bottom: 0.6rem;
+    }
+
+    .feature-list li::before {
+      content: "▸";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+    }
+
+    .feature-list strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       Selected projects
+       ============================================================ */
+    .shot {
+      margin-bottom: 2.5rem;
+    }
+
+    .shot:last-child {
+      margin-bottom: 0;
+    }
+
+    .shot h3 {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .shot h3 .step {
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+
+    .shot p {
+      color: var(--text-muted);
+      max-width: 46rem;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+    }
+
+    /* ============================================================
+       Mobile
+       ============================================================ */
+    @media (max-width: 640px) {
+      section {
+        padding: 2.25rem 0;
+      }
+      .hero {
+        padding: 3rem 0 2.25rem;
+      }
+    }
+
+    /* Taller hit area (24px+) for the back link, same look */
+    .nav-back {
+      display: inline-block;
+      padding: 0.25rem 0;
+    }
+
+    /* Icons (Rune Icons, Apache 2.0) */
+    .ico {
+      flex: none;
+      width: 1em;
+      height: 1em;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-icon .ico {
+      width: 15px;
+      height: 15px;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ico-back {
+      width: 14px;
+      height: 14px;
+      transform: scaleX(-1);
+    }
+
+    /* ============================================================
+       AI portfolio: tables, notes and fill-in markers
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap th,
+    .table-wrap td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.55rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .table-wrap .nums td {
+      white-space: nowrap;
+    }
+
+    .table-wrap th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .hero .note,
+    .section-intro {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 46rem;
+      margin-top: 1.2rem;
+    }
+
+    .section-intro {
+      margin: 0 0 1.5rem;
+    }
+  </style>
+
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <!-- ============================================================
+       Top navigation — back to the portfolio
+       ============================================================ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-name" aria-label="Jorge Burgos — home"><svg class="nav-logo" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><g fill="none" stroke="#e2e8f0" stroke-width="7"><path class="logo-stroke" pathLength="1" style="--d: 0.1s" d="M17 23.5V48Q17 57 8.5 57"/><path class="logo-stroke" pathLength="1" style="--d: 0.3s" d="M28 10V49.5"/><path class="logo-stroke" pathLength="1" style="--d: 0.5s" d="M47 36.5A9.5 9.5 0 1 1 28 36.5A9.5 9.5 0 1 1 47 36.5"/></g><circle class="logo-dot" style="--d: 0.75s" cx="17" cy="13.5" r="4" fill="#e2e8f0"/><circle class="logo-dot" style="--d: 1.05s" cx="57" cy="45.5" r="4" fill="#56b6c2"/></svg></a>
+      <a href="index.html#courses" class="nav-back"><svg class="ico ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12H19M12 19L19 12L12 5"/></svg>back to courses</a>
+    </div>
+  </nav>
+
+  <main class="wrap" id="content">
+    <section class="hero fade-in">
+      <p class="hero-kicker" data-typewriter>Course portfolio</p>
+      <h1 data-typewriter>AI Learning Portfolio</h1>
+      <p class="subtitle">
+        What I learned in ICOM 5015 (Artificial Intelligence), the evidence behind
+        it, and what I will do next: search, local search, adversarial search under
+        hidden information, constraint satisfaction, and the responsible use of
+        generative AI.
+      </p>
+      <div class="hero-facts">
+        <span>ICOM 5015 · Artificial Intelligence</span>
+        <span>UPR Mayagüez</span>
+        <span>Fall 2026</span>
+      </div>
+      <div class="hero-links">
+        <a class="btn btn-primary btn-icon" href="https://drive.google.com/drive/folders/1fPpHAXvjyWR_gPetRYoOg39n2wlhhxqo?usp=drive_link" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Evidence (UPR login required)</a>
+      </div>
+      <p class="note">
+        This public page contains summaries, results and reflections only. Following
+        the course portfolio guidelines, it does not include assignment code, complete
+        reports, grades, instructor feedback, or classmates' personal information. The
+        complete evidence (notebooks, reports and videos) is in a folder restricted to
+        University of Puerto Rico accounts.
+      </p>
+    </section>
+
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">about me</span></h2>
+      <p>
+        I am a Computer Engineering student at UPR Mayagüez (software and data track),
+        expected to graduate in December 2027.
+      </p>
+      <p><strong>Why AI.</strong> I use AI tools every day as a software and data student, and I wanted to understand what happens behind them: how an agent decides, and where those decisions fail.</p>
+      <p><strong>What I hoped to learn.</strong> I expected to learn how to build intelligent programs from scratch, beyond calling an API, and how to tell when an AI answer can be trusted.</p>
+      <p><strong>Audience.</strong> Instructors, internship recruiters and graduate-program reviewers.</p>
+    </section>
+
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">learning journey</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>When</th><th>Topic</th><th>Turning point</th></tr></thead>
+          <tbody>
+            <tr><td>Sep 2026</td><td>What is intelligence?</td><td>My first definition: intelligence is adaptation plus curiosity, illustrated with changing study methods after a bad first exam.</td></tr>
+            <tr><td>Sep 2026</td><td>Challenging my own ideas</td><td>After reading Sternberg (adaptive intelligence) and Mussel (curiosity and cognitive ability), I concluded that adaptation alone is not enough: intelligence also requires applying what is learned to new situations.</td></tr>
+            <tr><td>Oct 2026</td><td>GenAI as a revolution</td><td>Argued that the available evidence measures who uses GenAI, not whether it improves access to knowledge.</td></tr>
+            <tr><td>Oct 2026</td><td>Agents and performance</td><td>Learned that "Python is slow" depends on problem size and on what is measured.</td></tr>
+            <tr><td>Oct 2026</td><td>PEAS</td><td>Characterized a predictive-maintenance agent: partially observable, stochastic, dynamic, sequential, continuous.</td></tr>
+            <tr><td>Nov 2026</td><td>Search</td><td>Formulated a geometric path-finding problem; A* expanded far fewer nodes than uniform-cost search while both stayed optimal.</td></tr>
+            <tr><td>Nov 2026</td><td>Debate on AI and intelligence</td><td>Argued that intelligence is not exclusively biological, using empirical evidence.</td></tr>
+            <tr><td>Nov 2026</td><td>Local search</td><td>Learned that success depends on the formulation and parameters, and that a biased test sample must be reweighted.</td></tr>
+            <tr><td>Nov 2026</td><td>Adversarial search</td><td>Designed a Monte Carlo agent for a game with hidden information; my first design failed against heuristic opponents.</td></tr>
+            <tr><td>Dec 2026</td><td>Constraint satisfaction</td><td>Formulated a logic puzzle with 25 variables and binary constraints, and compared representations.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Early idea:</strong> intelligence = being able to adapt and being curious; my examples were all human.</p>
+      <p><strong>Now:</strong> I now see intelligence less as a fixed human trait and more as the ability to choose good actions with limited information, and to apply what was learned to new situations. The course's view of AI as rational agents, the debate evidence on systems like AlphaFold, and my own Brisca agent changed my view: the agent adapted only after I gave it a better model of its opponent. My debate position was assigned; I agree that intelligence is not exclusively biological, but I am less sure that today's systems generalize as broadly as people do.</p>
+    </section>
+
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">selected projects</span></h2>
+      <p class="section-intro">Team projects (Team C). Each one states my own contribution.</p>
+
+      <div class="shot">
+        <h3><span class="step">01.</span>Monte Carlo agent for Brisca</h3>
+        <p><strong>Problem.</strong> Build an agent for two-player Brisca, a card game with chance (a shuffled deck) and hidden information (the opponent's hand and the deck order). Standard minimax assumes the full state is visible, so it does not apply directly.</p>
+        <p><strong>My contribution.</strong> The Monte Carlo agent and its exact endgame search; the report sections on approach selection and agent design; integrating the team's code into one reproducible notebook; the robustness experiment, timing and figures.</p>
+        <p><strong>Decision.</strong> I compared five approaches, from least to most suitable: a deep neural network (no training data, hard to explain in a demo), expectiminimax (assumes both players see the full state), exact belief-state search (about 6.2 × 10<sup>40</sup> possible arrangements of the unseen cards), Information Set MCTS (too complex for the time available), and a Monte Carlo agent inspired by perfect-information Monte Carlo, which we chose. On each turn it samples 20 deals consistent with what it has seen, plays every legal card in each one, finishes the game with a rollout, and plays the card with the best average point difference. When the deck is empty it switches to exact minimax.</p>
+        <div class="table-wrap">
+          <table class="nums">
+            <thead><tr><th>Opponent (500 games each)</th><th>Win rate</th><th>95% CI</th><th>Mean point difference</th></tr></thead>
+            <tbody>
+              <tr><td>Random</td><td>84.6%</td><td>81.2–87.5%</td><td>+38.9</td></tr>
+              <tr><td>Heuristic 1 (CheapWin)</td><td>64.0%</td><td>59.7–68.1%</td><td>+10.5</td></tr>
+              <tr><td>Heuristic 2 (TrumpSaver)</td><td>62.4%</td><td>58.1–66.5%</td><td>+11.7</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Instructive failure.</strong> My first version used random rollouts. It won 91.5% against the random player but only 42.5% and 47.0% against the heuristic agents, because it planned against a careless opponent. Switching the rollout policy fixed it. Against one human player the agent won 7 of 10 games (95% CI about 40–89%), so the human result is only exploratory. It taught me that an agent is only as good as its model of the other player, and that a design must be tested against more than one kind of opponent before trusting it.</p>
+      </div>
+
+      <div class="shot">
+        <h3><span class="step">02.</span>Local search on the 8-puzzle and 8-queens</h3>
+        <p><strong>Problem.</strong> Compare steepest-ascent, first-choice and random-restart hill climbing and simulated annealing on two classic problems.</p>
+        <p><strong>My contribution.</strong> The experiment notebook: problem formulations, cost counters, instance generation, experiment loop, tables and figures.</p>
+        <p><strong>Key decisions.</strong> The algorithms came unchanged from the AIMA Python library at a fixed version. The 8-puzzle sample was stratified by optimal depth (2,453 instances), with exact depths computed by breadth-first search over all 181,440 reachable states, because a uniform sample contains almost no shallow puzzles.</p>
+        <div class="table-wrap">
+          <table class="nums">
+            <thead><tr><th>Algorithm</th><th>8-puzzle solved</th><th>8-queens solved</th></tr></thead>
+            <tbody>
+              <tr><td>Steepest ascent</td><td>9.8%</td><td>13.9%</td></tr>
+              <tr><td>First choice</td><td>10.7%</td><td>10.1%</td></tr>
+              <tr><td>Random restart</td><td>57.8%</td><td>100%</td></tr>
+              <tr><td>Simulated annealing</td><td>83.8%</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>What I learned.</strong> Reweighting the sample to estimate uniformly random puzzles lowered random restart from 57.8% to 34.9%, while simulated annealing stayed at about 83.7%: the same algorithm can look good or bad depending on how the test set is sampled. Next time I would decide the sampling scheme before running anything, and report both the sample result and the reweighted estimate from the start.</p>
+      </div>
+
+      <div class="shot">
+        <h3><span class="step">03.</span>Path finding among polygonal obstacles</h3>
+        <p><strong>My contribution.</strong> Implementation of the search problem and the comparison of algorithms.</p>
+        <p>States are the start, the goal and the polygon vertices; actions are straight-line moves to every visible vertex, so the state space is a visibility graph. The visibility test was checked before use (edges visible, diagonals not, visibility symmetric). Across the textbook scene and random scenes with 5 to 30 obstacles, uniform-cost search and A* always found the shortest path, but A* expanded far fewer nodes; breadth-first search finds the path with the fewest segments, not the shortest distance. The hardest part was the formulation, not the search: choosing the vertices as the only states is what makes the problem finite, and testing the visibility function first saved time later.</p>
+      </div>
+
+      <div class="shot">
+        <h3><span class="step">04.</span>A logic puzzle as a constraint satisfaction problem</h3>
+        <p><strong>My contribution.</strong> The formulation, the code and the video presentation.</p>
+        <p>25 variables, one per attribute value, each with domain houses 1–5. Two clues reduce domains; the others become binary constraints (same house, next to, immediately right of), plus all-different within each category. Solved with backtracking search from the AIMA library. With houses as the variables, "next to" clues become constraints between many variables at once; with one variable per attribute they are simple binary constraints, which is why I chose that representation.</p>
+      </div>
+
+      <p class="section-intro"><strong>Also:</strong> a Python vs. NumPy performance study, where NumPy was barely faster for 10-element vectors (about 1.2×) and up to about 1,770× faster for 256 × 256 matrix multiplication. A claim like "X is slow" needs the conditions under which it holds.</p>
+    </section>
+
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">critical thinking</span></h2>
+      <p><strong>Essay: Is generative AI a new technological revolution?</strong> GenAI resembles the first computer in that a few institutions control it, but differs in being public almost from the start. I separated usage evidence (for example, 53% adoption in three years, Stanford AI Index 2026) from evidence about learning, addressed the strongest objection, and refined my position instead of dismissing it.</p>
+      <p><strong>Debate: Is AI real intelligence?</strong> I was one of two speakers for "intelligence is not exclusively biological" and presented the empirical arguments. About 20 sources were checked one by one (Turing, Searle, Chollet, AlphaFold, AlphaGeometry, comparative cognition, and critiques by Bender and Koller and by Mitchell and Krakauer), and we prepared a steelman of the opposing side. The opposing side made me separate performance from understanding: a system can solve a task well without the grounding or flexibility that we associate with human intelligence, and benchmarks do not settle that question.</p>
+      <p><strong>Technical reports.</strong> Formal reports with numbered figures and tables discussed in the text, IEEE citations, results separated from analysis, and bounded claims. Oral evidence: two videos (Python performance and the constraint satisfaction solution) and the debate.</p>
+      <p><strong>Gap.</strong> I did not find a course activity in which I presented a demonstration of a technical paper; my evidence for that outcome is indirect.</p>
+    </section>
+
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">05</span> <span class="label">learning with gen ai</span></h2>
+      <p>At the start of the semester I used Gen AI mainly to get answers and code. By the end I used it to argue against my own ideas, to check sources one by one, and I checked its output against tests, data and outside reviews before keeping it.</p>
+      <ul class="feature-list">
+        <li><strong>Essay.</strong> Claude suggested that users cannot verify where AI answers come from. I objected and tested it with another AI: it gave figures without sources and, when asked, cited real sources that did not match ("more than 2,400 dead" at Pearl Harbor vs. "3,435 casualties", which includes wounded). The essay kept the nuanced version.</li>
+        <li><strong>Python vs. NumPy.</strong> The notebook had been re-run in a quick mode, so its outputs no longer matched the report; the full run was repeated and the numbers updated.</li>
+        <li><strong>Debate.</strong> Every source was checked for a DOI or an accessible copy; references listed but not cited were caught in a final check.</li>
+        <li><strong>Local search.</strong> Fixed plots with error bars below zero and flagged a report paragraph that did not match the delivered code.</li>
+        <li><strong>Brisca.</strong> Random rollouts failed and were replaced; preliminary numbers were replaced with the final run; overclaims found by an external review were rewritten as bounded claims.</li>
+      </ul>
+      <p><strong>Disclosure.</strong> I used Claude (Anthropic), December 2026, to gather evidence from my coursework and draft the structure and factual descriptions of this page. I rewrote the reflections in my own words and checked every number against the original notebooks and reports. My own contribution was choosing the artifacts, verifying every number, and writing the reflections.</p>
+    </section>
+
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">06</span> <span class="label">lessons learned</span></h2>
+      <p><strong>A failed approach.</strong> The Brisca agent with random rollouts planned against a careless opponent that did not exist. Now, before writing code, I ask what model of the environment and of the other players the agent is assuming.</p>
+      <p><strong>A correction.</strong> Several numbers and claims had to be corrected before submission: outputs that no longer matched a report, error bars below zero, preliminary results, and overclaims. My habit now is to regenerate every table and figure from the final run and to check that each number in the report appears in the notebook.</p>
+      <p><strong>A remaining limitation.</strong> The human evaluation was a single player, and my evidence for presenting a technical paper is indirect. With more time I would run a small tournament with several human players and implement Information Set MCTS to compare it with my agent.</p>
+    </section>
+
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">07</span> <span class="label">outlook</span></h2>
+      <p>I want to explore AI for autonomous robots and data systems, where agents act with incomplete information. Goal 1: implement Information Set MCTS for Brisca by summer 2027 and compare its win rate with my current agent over 500 games. Goal 2: apply search and planning in my robotics work (navigation with ROS 2), measuring path success in tests.</p>
+    </section>
+
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">08</span> <span class="label">abet self-assessment</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Outcome</th><th>Artifacts</th><th>Evidence</th><th>Reflection</th></tr></thead>
+          <tbody>
+            <tr><td>CO1 → SO1 Problem solving</td><td>Path finding, local search, CSP, Brisca</td><td>Problems formulated, methods compared, results tied to the question, implementations tested.</td><td>Strongest outcome: I formulated and compared methods in four problem types. Weakest: interpretations, where I learned to bound my claims.</td></tr>
+            <tr><td>CO2 → SO2 Design</td><td>Brisca agent; PEAS agent (proposed only)</td><td>Five alternatives analyzed; design decisions justified; evaluated against random, heuristic and human opponents.</td><td>Gap: social, safety and economic factors were not part of the design. I compared alternatives and justified each parameter. Social, safety and economic factors were not part of the design, and the PEAS agent remained a proposal.</td></tr>
+            <tr><td>CO3 → SO7 New knowledge</td><td>Intelligence forums, GenAI essay, debate</td><td>Definition revised with sources; about 20 verified sources; usage evidence separated from learning evidence.</td><td>I revised my definition of intelligence with sources and verified about 20 references. Next I would read more on how AI systems generalize.</td></tr>
+            <tr><td>CO4 → SO3 Communication</td><td>Formal reports, two videos, debate</td><td>Numbered figures and tables, IEEE citations, bounded claims; oral presentation.</td><td>Gap: no technical-paper demonstration. My reports improved in structure and bounded claims; citation practice still needs care, and I lack a technical-paper demonstration.</td></tr>
+            <tr><td>SO6 Experimentation (optional)</td><td>Python vs. NumPy, local search, Brisca</td><td>Stratified sampling and reweighting, fixed seeds, confidence intervals, robustness experiments.</td><td>I learned to design experiments that can be repeated, and to report uncertainty with confidence intervals.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    © 2026 Jorge Burgos · <a href="index.html">back to portfolio</a>
+  </footer>
+
+  <script>
+    /* ============================================================
+       Typewriter title
+       ------------------------------------------------------------
+       On the first visit of a browser session, "Course portfolio" and
+       the page title type themselves quickly and the cursor stays on the
+       title; everything else is visible right away. Section headings
+       type as each section scrolls into view. Later visits show the
+       title already typed, with the cursor.
+       ============================================================ */
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const TYPE_TICK = 16; // ms — roughly one frame
+    const typewriterParts = new Map();
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function createCursor() {
+      const cursor = document.createElement("span");
+      cursor.className = "typewriter-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      return cursor;
+    }
+
+    // Splits every text node of `el` into a typed part (the node itself,
+    // emptied) and an invisible "rest" span that still holds the text.
+    function prepareTypewriter(el, { hide = true } = {}) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+
+      const parts = [];
+      nodes.forEach((node) => {
+        const text = node.nodeValue.replace(/\s+/g, " ");
+        if (!text.trim()) return;
+
+        const rest = document.createElement("span");
+        rest.className = "typewriter-rest";
+        rest.textContent = text;
+        rest.typedNode = node;
+        node.nodeValue = "";
+        node.after(rest);
+        parts.push({ node, rest });
+      });
+
+      typewriterParts.set(el, parts);
+      if (hide) el.classList.add("typewriter-pending");
+    }
+
+    // `speed` is ms per character; fast speeds type several characters per tick.
+    async function typeElement(el, { speed = 28, keepCursor = false, pauseAfter = 0 } = {}) {
+      const parts = typewriterParts.get(el) || [];
+      typewriterParts.delete(el);
+      el.classList.remove("typewriter-pending");
+
+      const cursor = createCursor();
+      const perTick = Math.max(1, Math.round(TYPE_TICK / speed));
+      const delay = Math.max(speed, TYPE_TICK);
+
+      for (const { node, rest } of parts) {
+        if (!rest.isConnected) continue; // already completed by finishTypewriters()
+        rest.before(cursor);
+
+        let remaining = rest.textContent;
+        while (remaining && rest.isConnected) {
+          node.nodeValue += remaining.slice(0, perTick);
+          remaining = remaining.slice(perTick);
+          rest.textContent = remaining;
+          await sleep(delay);
+        }
+        rest.remove();
+      }
+
+      if (keepCursor) {
+        el.appendChild(cursor);
+      } else {
+        cursor.remove();
+      }
+      if (pauseAfter) await sleep(pauseAfter);
+    }
+
+    // Completes every pending/running typewriter at once.
+    function finishTypewriters() {
+      document.querySelectorAll(".typewriter-rest").forEach((rest) => {
+        rest.typedNode.nodeValue += rest.textContent;
+        rest.remove();
+      });
+      document.querySelectorAll(".typewriter-pending").forEach((el) => {
+        el.classList.remove("typewriter-pending");
+      });
+      typewriterParts.clear();
+    }
+
+    function ensureTitleCursor() {
+      const title = document.querySelector(".hero h1");
+      if (title && !title.querySelector(".typewriter-cursor")) {
+        title.appendChild(createCursor());
+      }
+    }
+
+    let introSeen = false;
+    try {
+      introSeen = sessionStorage.getItem("aiPortfolioIntroSeen") === "1";
+      sessionStorage.setItem("aiPortfolioIntroSeen", "1");
+    } catch (error) {
+      // Storage unavailable (private mode, etc.) — just play the intro.
+    }
+
+    // Section headings type themselves (with a passing cursor) each time
+    // their section scrolls into view, on every visit — not only the first.
+    if (!prefersReducedMotion) {
+      document
+        .querySelectorAll("[data-typewriter-scroll]")
+        .forEach((heading) => prepareTypewriter(heading, { hide: false }));
+    }
+
+    if (prefersReducedMotion) {
+      // Plain text, no animation.
+    } else if (introSeen) {
+      ensureTitleCursor();
+    } else {
+      const kicker = document.querySelector(".hero .hero-kicker");
+      const title = document.querySelector(".hero h1");
+
+      // Prepare everything before the first paint so nothing flashes.
+      [kicker, title].forEach((el) => el && prepareTypewriter(el));
+
+      (async () => {
+        if (kicker) await typeElement(kicker, { speed: 24, pauseAfter: 120 });
+        if (title) await typeElement(title, { speed: 24, keepCursor: true });
+      })();
+    }
+
+    /* ============================================================
+       Subtle fade-in on scroll (+ typed section headings)
+       ============================================================ */
+    const fadeEls = document.querySelectorAll(".fade-in");
+    const reveal = (el) => {
+      el.classList.add("visible");
+      const heading = el.querySelector("[data-typewriter-scroll]");
+      if (heading && typewriterParts.has(heading)) {
+        // Start once the section has mostly faded in, and type slowly enough
+        // for the cursor to be seen.
+        setTimeout(() => typeElement(heading, { speed: 60 }), 350);
+      }
+    };
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              reveal(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        // threshold 0 + a small bottom margin so sections taller than the
+        // viewport still reveal as soon
+        // as their top scrolls into view — a percentage threshold can be
+        // impossible to satisfy when the element is taller than the screen.
+        { threshold: 0, rootMargin: "0px 0px -10% 0px" }
+      );
+      fadeEls.forEach((el) => observer.observe(el));
+    } else {
+      fadeEls.forEach(reveal);
+    }
+
+    // Safety net: when the page is restored from the back/forward cache
+    // (leaving and returning), force everything visible so no section can get
+    // stuck hidden.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      finishTypewriters();
+      if (!prefersReducedMotion) ensureTitleCursor();
+      fadeEls.forEach(reveal);
+    });
+
+    /* ============================================================
+       A hello for whoever opens the developer console
+       ============================================================ */
+    console.log(
+      "%cjb.%c\n\nHi! Thanks for looking under the hood.\n" +
+        "This site is plain HTML, CSS, and JavaScript, no framework.\n" +
+        "Source: https://github.com/jorge-burgos10/jorge-burgos10.github.io\n" +
+        "Looking for a Summer 2027 internship: jorgeburgos859@gmail.com",
+      "font: 700 28px 'JetBrains Mono', monospace; color: #56b6c2;",
+      "font: 13px 'JetBrains Mono', monospace; color: inherit;"
+    );
+
+    /* ============================================================
+       Logo replay
+       ------------------------------------------------------------
+       Clicking the logo replays a short version of the drawing. A
+       replay always finishes before the next one can start. Off for
+       reduced motion.
+       ============================================================ */
+    (() => {
+      const logo = document.querySelector(".nav-logo");
+      const link = logo && logo.closest("a");
+      if (!logo || !link) return;
+
+      const root = document.documentElement;
+      // Once the first-visit drawing has finished, drop its class so it can
+      // never restart when the replay class comes and goes.
+      if (root.classList.contains("logo-intro")) {
+        setTimeout(() => root.classList.remove("logo-intro"), 1600);
+      }
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let running = false;
+
+      const replay = () => {
+        if (running || reducedMotion.matches || root.classList.contains("logo-intro")) return;
+        running = true;
+        logo.classList.add("logo-replay");
+        setTimeout(() => {
+          logo.classList.remove("logo-replay");
+          running = false;
+        }, 800);
+      };
+
+      // Clicking the logo (mouse, touch, or Enter on the keyboard) replays it.
+      link.addEventListener("click", replay);
+    })();
+  </script>
+</body>
+</html>

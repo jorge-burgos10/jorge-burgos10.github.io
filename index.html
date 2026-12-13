@@ -439,6 +439,20 @@
       transform: none;
     }
 
+    /* Back from a case study: sections are already in place (no slide-in),
+       so landing on a section is exact */
+    .returning .reveal,
+    .returning .stagger-item {
+      transition: none;
+      animation: none;
+    }
+
+    /* Jumps to a section (menu links, "back to …" links) stop a little
+       below the sticky nav, so the section heading is never hidden */
+    section[id] {
+      scroll-margin-top: 2.5rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .js .reveal {
         opacity: 1;
@@ -1159,6 +1173,7 @@
       <div class="nav-links">
         <a href="#experience">experience</a>
         <a href="#projects">projects</a>
+        <a href="#courses">courses</a>
         <a href="#skills">skills</a>
         <a href="#about">about</a>
         <a href="#contact">contact</a>
@@ -1275,10 +1290,42 @@
     </section>
 
     <!-- ============================================================
+         Courses
+         ============================================================ -->
+    <section id="courses" class="reveal">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">courses</span></h2>
+      <article class="project-card">
+        <div class="project-head">
+          <h3>AI Learning Portfolio</h3>
+          <span class="project-status">ICOM 5015 · Fall 2026</span>
+        </div>
+        <p>
+          What I learned in Artificial Intelligence at UPRM, with evidence:
+          search, local search, a Monte Carlo agent for a card game with hidden
+          information, constraint satisfaction, and the responsible use of
+          generative AI.
+        </p>
+        <div class="project-tags">
+          <span>Search</span>
+          <span>Local search</span>
+          <span>Monte Carlo</span>
+          <span>CSP</span>
+          <span>Gen AI</span>
+        </div>
+        <div class="project-meta">
+          <span class="language-badge">Course portfolio</span>
+          <div class="project-links">
+            <a href="ai-portfolio.html">view portfolio<span class="arrow-slide arrow-right" aria-hidden="true"><svg class="ico ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12H19M12 19L19 12L12 5"/></svg><svg class="ico ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12H19M12 19L19 12L12 5"/></svg></span></a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================
          4. Skills
          ============================================================ -->
     <section id="skills" class="reveal">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">skills</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">skills</span></h2>
       <div class="skills-grid">
         <div class="skills-group" data-skill-group="languages">
           <h3>languages</h3>
@@ -1373,7 +1420,7 @@
          5. About (bilingual: English / Spanish)
          ============================================================ -->
     <section id="about" class="reveal">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">about</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="num">05</span> <span class="label">about</span></h2>
       <div class="lang-toggle" role="group" aria-label="About language">
         <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
         <button type="button" data-lang-btn="es" aria-pressed="false">ES</button>
@@ -1424,7 +1471,7 @@
          6. Contact
          ============================================================ -->
     <section id="contact" class="contact reveal">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">05</span> <span class="label">contact</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="num">06</span> <span class="label">contact</span></h2>
       <p>
         Interested in working together, or have an internship opportunity in
         backend, data engineering, automation, or cloud? My inbox is open.
@@ -1634,11 +1681,12 @@
       }
     })();
 
-    // True when arriving from a case study page (link or back button).
+    // True when arriving from a case study or the AI portfolio page
+    // (link or back button).
     const cameFromCaseStudy = (() => {
       try {
         const from = new URL(document.referrer);
-        return from.origin === location.origin && /car-tracking\.html$/.test(from.pathname);
+        return from.origin === location.origin && /(car-tracking|ai-portfolio)\.html$/.test(from.pathname);
       } catch (error) {
         return false;
       }
@@ -2349,6 +2397,9 @@
       if (introName) introName.appendChild(createCursor());
       revealPage();
       if (cameFromCaseStudy) {
+        // Coming back, sections appear in place without their entrance
+        // slide, so the page doesn't shift after landing on the section.
+        document.documentElement.classList.add("returning");
         revealEls.forEach(showEl);
         // Land on the target section before the first paint, so the
         // shared cover is on screen for the morph back.
@@ -2365,6 +2416,7 @@
     // fades out with the rest of the old page instead.
     window.addEventListener("pagereveal", (event) => {
       if (!event.viewTransition) return;
+      event.viewTransition.ready.catch(() => {});
       document.querySelectorAll(".project-thumb").forEach((thumb) => {
         const name = thumb.style.viewTransitionName;
         if (!name) return;
