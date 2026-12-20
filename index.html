@@ -892,6 +892,54 @@
       flex-grow: 0;
     }
 
+    /* Headline numbers: one big figure and a short label */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 0.9rem 1.5rem;
+      padding: 0.9rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .metric-label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Project cards: one number in line with its label */
+    .project-body > p.project-metric,
+    .project-card > p.project-metric {
+      flex-grow: 0;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .project-metric .metric-value {
+      font-size: 1.35rem;
+      margin-right: 0.35rem;
+    }
+
+    .experience-more .project-tags {
+      margin-top: 0.8rem;
+    }
+
     /* "more about this role" — extra detail, collapsed by default */
     .experience-points strong {
       color: var(--text);
@@ -1110,54 +1158,6 @@
         transition: none;
       }
     }
-
-    /* ============================================================
-       Footer signature — each letter's outline draws in teal, then
-       fills in, the first time the footer comes into view
-       ============================================================ */
-    .footer-sign {
-      width: clamp(170px, 30vw, 240px);
-      margin: 0.4rem auto 1rem;
-    }
-
-    .signature {
-      display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-
-    .signature path {
-      fill: var(--text);
-      stroke: var(--accent);
-      stroke-width: 1.2px;
-      stroke-opacity: 0;
-      vector-effect: non-scaling-stroke;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .js .signature path {
-        fill-opacity: 0;
-        stroke-opacity: 1;
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-      }
-
-      .js .signature.signed path {
-        animation:
-          sig-draw 0.75s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 0.09s) forwards,
-          sig-fill 0.7s ease calc(1.15s + var(--i) * 0.03s) forwards;
-      }
-    }
-
-    @keyframes sig-draw {
-      to { stroke-dashoffset: 0; }
-    }
-
-    @keyframes sig-fill {
-      to { fill-opacity: 1; stroke-opacity: 0; }
-    }
-
   </style>
 </head>
 
@@ -1215,69 +1215,68 @@
       <article class="project-card experience-card">
         <div class="project-thumb experience-art">
           <!-- SCOPE illustration (generated): gateway, Lambda cluster, S3, RDS -->
-          <svg class="scope-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Diagram of the SCOPE system: a parking-lot camera sends photos through an IAM-secured API Gateway to a Flask app running on about five Lambda functions. Photos go to S3, where a lifecycle rule deletes them seconds after processing; results go to RDS PostgreSQL and show which parking spaces are free or occupied."><rect width="800" height="420" fill="#0d1117"/><defs><pattern id="scope-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#1a222c"/></pattern></defs><rect width="800" height="420" fill="url(#scope-dots)"/><polygon points="127.2,174.5 526.7,405.1 526.7,393.8 127.2,163.2" fill="#121821" stroke="#232b36" stroke-width="1" stroke-linejoin="round"/><polygon points="672.8,320.7 526.7,405.1 526.7,393.8 672.8,309.5" fill="#0d1218" stroke="#232b36" stroke-width="1" stroke-linejoin="round"/><polygon points="273.3,78.8 672.8,309.5 526.7,393.8 127.2,163.2" fill="#18202a" stroke="#232b36" stroke-width="1" stroke-linejoin="round"/><line x1="146.7" y1="175.6" x2="146.7" y2="179.0" stroke="#232b36" stroke-width="1"/><line x1="166.2" y1="186.8" x2="166.2" y2="190.2" stroke="#232b36" stroke-width="1"/><line x1="185.7" y1="198.1" x2="185.7" y2="201.5" stroke="#232b36" stroke-width="1"/><line x1="205.1" y1="209.3" x2="205.1" y2="212.7" stroke="#232b36" stroke-width="1"/><line x1="224.6" y1="220.6" x2="224.6" y2="224.0" stroke="#232b36" stroke-width="1"/><line x1="244.1" y1="231.8" x2="244.1" y2="235.2" stroke="#232b36" stroke-width="1"/><line x1="263.6" y1="243.1" x2="263.6" y2="246.5" stroke="#232b36" stroke-width="1"/><line x1="283.1" y1="254.3" x2="283.1" y2="257.7" stroke="#232b36" stroke-width="1"/><line x1="302.6" y1="265.6" x2="302.6" y2="269.0" stroke="#232b36" stroke-width="1"/><line x1="322.1" y1="276.8" x2="322.1" y2="280.2" stroke="#232b36" stroke-width="1"/><line x1="341.5" y1="288.1" x2="341.5" y2="291.5" stroke="#232b36" stroke-width="1"/><line x1="361.0" y1="299.3" x2="361.0" y2="302.7" stroke="#232b36" stroke-width="1"/><line x1="380.5" y1="310.6" x2="380.5" y2="314.0" stroke="#232b36" stroke-width="1"/><line x1="400.0" y1="321.8" x2="400.0" y2="325.2" stroke="#232b36" stroke-width="1"/><line x1="419.5" y1="333.1" x2="419.5" y2="336.5" stroke="#232b36" stroke-width="1"/><line x1="439.0" y1="344.3" x2="439.0" y2="347.7" stroke="#232b36" stroke-width="1"/><line x1="458.5" y1="355.6" x2="458.5" y2="359.0" stroke="#232b36" stroke-width="1"/><line x1="477.9" y1="366.8" x2="477.9" y2="370.2" stroke="#232b36" stroke-width="1"/><line x1="497.4" y1="378.1" x2="497.4" y2="381.5" stroke="#232b36" stroke-width="1"/><polygon points="540.3,278.6 631.1,331.1 551.2,377.2 460.4,324.8" fill="#141b24" stroke="#2c3846" stroke-width="1" stroke-linejoin="round"/><polygon points="540.3,284.0 558.8,294.7 529.6,311.6 511.1,300.9" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="7s" begin="0.0s" repeatCount="indefinite"/></polygon><polygon points="561.1,296.1 579.7,306.8 550.4,323.6 531.9,313.0" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="9s" begin="2.6s" repeatCount="indefinite"/></polygon><polygon points="582.0,308.1 600.5,318.8 571.3,335.7 552.8,325.0" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="8s" begin="1.1s" repeatCount="indefinite"/></polygon><polygon points="602.8,320.2 621.4,330.8 592.1,347.7 573.6,337.0" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="10s" begin="4.0s" repeatCount="indefinite"/></polygon><polygon points="499.4,307.7 517.9,318.4 488.7,335.2 470.1,324.5" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="9s" begin="3.2s" repeatCount="indefinite"/></polygon><polygon points="520.2,319.7 538.7,330.4 509.5,347.3 491.0,336.6" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="7s" begin="0.6s" repeatCount="indefinite"/></polygon><polygon points="541.1,331.7 559.6,342.4 530.4,359.3 511.8,348.6" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="11s" begin="5.1s" repeatCount="indefinite"/></polygon><polygon points="561.9,343.8 580.4,354.5 551.2,371.3 532.7,360.7" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="8s" begin="1.9s" repeatCount="indefinite"/></polygon><path d="M224.6 131.9 L262.6 153.9 L317.2 185.4" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M224.6 131.9 L262.6 153.9 L317.2 185.4" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M419.5 223.1 L440.9 235.4 L456.5 226.4 L473.1 236.0" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M419.5 223.1 L440.9 235.4 L456.5 226.4 L473.1 236.0" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M375.6 231.5 L411.7 252.3 L386.4 266.9 L404.9 277.6" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M375.6 231.5 L411.7 252.3 L386.4 266.9 L404.9 277.6" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M445.8 301.3 L460.4 309.7 L491.6 291.7 L505.2 299.6" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M445.8 301.3 L460.4 309.7 L491.6 291.7 L505.2 299.6" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g><rect x="-5.0" y="-4.0" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-3.0 2.0 L-1.6666666666666667 -0.8 L0.8333333333333334 1.6 L2.5 -1.3333333333333333 L3.5 2.0 Z" fill="#56b6c2"/><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M224.6 126.3 L262.6 148.3 L317.2 179.8"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="0s" repeatCount="indefinite"/></g><g><rect x="-5.0" y="-4.0" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-3.0 2.0 L-1.6666666666666667 -0.8 L0.8333333333333334 1.6 L2.5 -1.3333333333333333 L3.5 2.0 Z" fill="#56b6c2"/><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M224.6 126.3 L262.6 148.3 L317.2 179.8"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></g><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite" path="M375.6 228.8 L411.7 249.6 L386.4 264.2 L404.9 274.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" path="M375.6 228.8 L411.7 249.6 L386.4 264.2 L404.9 274.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="1.0s" repeatCount="indefinite" path="M445.8 298.6 L460.4 307.0 L491.6 289.0 L505.2 296.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="1.0s" repeatCount="indefinite"/></circle><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="2.2s" repeatCount="indefinite" path="M445.8 298.6 L460.4 307.0 L491.6 289.0 L505.2 296.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="2.2s" repeatCount="indefinite"/></circle><g><rect x="-6.0" y="-5.0" width="12" height="10" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-4.0 3.0 L-2.0 -1.0 L1.0 2.0 L3.0 -1.6666666666666667 L4.5 3.0 Z" fill="#56b6c2"/><animateMotion dur="4.8s" repeatCount="indefinite" path="M419.5 218.6 L440.9 230.9 L456.5 221.9 L473.1 231.5" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.46;0.5;1" dur="4.8s" repeatCount="indefinite"/></g><polygon points="213.1,131.2 217.8,133.9 217.8,73.1 213.1,70.4" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="222.5,131.2 217.8,133.9 217.8,73.1 222.5,70.4" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="217.8,67.7 222.5,70.4 217.8,73.1 213.1,70.4" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="200.3,68.2 221.7,80.5 221.7,68.2 200.3,55.8" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="235.3,72.7 221.7,80.5 221.7,68.2 235.3,60.3" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="213.9,47.9 235.3,60.3 221.7,68.2 200.3,55.8" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><circle cx="228.5" cy="70.5" r="5" fill="#0d1117" stroke="#56b6c2" stroke-width="2"/><circle cx="228.5" cy="70.5" r="2" fill="#56b6c2"><animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/></circle><polygon points="270.4,150.3 282.1,157.0 282.1,114.3 270.4,107.5" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="293.8,150.3 282.1,157.0 282.1,114.3 293.8,107.5" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="282.1,100.8 293.8,107.5 282.1,114.3 270.4,107.5" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="239.2,168.3 250.9,175.0 250.9,132.3 239.2,125.5" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="262.6,168.3 250.9,175.0 250.9,132.3 262.6,125.5" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="250.9,118.8 262.6,125.5 250.9,132.3 239.2,125.5" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="235.3,125.5 250.9,134.5 250.9,122.2 235.3,113.2" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="297.7,107.5 250.9,134.5 250.9,122.2 297.7,95.2" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="282.1,86.2 297.7,95.2 250.9,122.2 235.3,113.2" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><g transform="translate(274.3 115.0)"><path d="M-4.5 -2 V-5 a4.5 4.5 0 0 1 9 0 V-2" fill="none" stroke="#56b6c2" stroke-width="2"/><rect x="-6.5" y="-2.5" width="13" height="10" rx="2" fill="#56b6c2"/><circle cx="0" cy="2" r="1.6" fill="#0d1117"/></g><polygon points="328.9,186.3 351.3,199.2 351.3,173.3 328.9,160.4" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="373.7,186.3 351.3,199.2 351.3,173.3 373.7,160.4" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="351.3,147.5 373.7,160.4 351.3,173.3 328.9,160.4" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 351.3 160.4)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="357.1,202.6 379.5,215.5 379.5,189.7 357.1,176.7" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="401.9,202.6 379.5,215.5 379.5,189.7 401.9,176.7" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="379.5,163.8 401.9,176.7 379.5,189.7 357.1,176.7" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="0.9s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 379.5 176.7)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="385.4,218.9 407.8,231.8 407.8,206.0 385.4,193.0" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="430.2,218.9 407.8,231.8 407.8,206.0 430.2,193.0" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="407.8,180.1 430.2,193.0 407.8,206.0 385.4,193.0" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="1.7s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 407.8 193.0)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="312.3,211.6 334.7,224.5 334.7,198.7 312.3,185.7" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="357.1,211.6 334.7,224.5 334.7,198.7 357.1,185.7" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="334.7,172.8 357.1,185.7 334.7,198.7 312.3,185.7" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="0.45s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 334.7 185.7)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="340.6,227.9 363.0,240.8 363.0,215.0 340.6,202.0" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="385.4,227.9 363.0,240.8 363.0,215.0 385.4,202.0" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="363.0,189.1 385.4,202.0 363.0,215.0 340.6,202.0" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="1.3s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 363.0 202.0)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><path d="M465.2 218.3 L465.2 252.1 A30.3 17.5 0 0 0 525.8 252.1 L525.8 218.3 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="495.5" cy="218.3" rx="30.3" ry="17.5" fill="#2a3542" stroke="#3a4756" stroke-width="1"/><ellipse cx="495.5" cy="218.3" rx="23.6" ry="13.7" fill="#0d1117" stroke="#3a4756" stroke-width="1"/><g transform="translate(495.5 216.3)"><g><rect x="-8.0" y="-6.0" width="16" height="12" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-6.0 4.0 L-2.6666666666666665 -1.2 L1.3333333333333333 2.4 L4.0 -2.0 L6.5 4.0 Z" fill="#56b6c2"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.53;0.78;0.9;1" dur="4.8s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 -6;0 -6;0 0;0 2;0 9;0 9" keyTimes="0;0.5;0.56;0.78;0.9;1" dur="4.8s" repeatCount="indefinite"/></g></g><ellipse cx="495.5" cy="218.3" rx="30.3" ry="17.5" fill="none" stroke="#56b6c2" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.8;0.86;0.95;1" dur="4.8s" repeatCount="indefinite"/></ellipse><path d="M397.7 283.1 L397.7 292.6 A27.6 15.9 0 0 0 452.90000000000003 292.6 L452.90000000000003 283.1 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="425.3" cy="283.1" rx="27.6" ry="15.9" fill="#2a3542" stroke="#3a4756" stroke-width="1"/><path d="M397.7 271.9 L397.7 281.3 A27.6 15.9 0 0 0 452.90000000000003 281.3 L452.90000000000003 271.9 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="425.3" cy="271.9" rx="27.6" ry="15.9" fill="#2a3542" stroke="#3a4756" stroke-width="1"/><path d="M397.7 260.6 L397.7 270.1 A27.6 15.9 0 0 0 452.90000000000003 270.1 L452.90000000000003 260.6 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="425.3" cy="260.6" rx="27.6" ry="15.9" fill="#2a3542" stroke="#56b6c2" stroke-width="1"/><g class="scope-label"><line x1="224.6" y1="54.1" x2="218.6" y2="34.1" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="224.6" cy="54.1" r="2" fill="#3a4756"/><text x="218.6" y="30.1" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">camera</text></g><g class="scope-label"><line x1="289.9" y1="90.7" x2="307.9" y2="58.7" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="289.9" cy="90.7" r="2" fill="#3a4756"/><text x="307.9" y="54.7" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">api gateway · iam</text></g><g class="scope-label"><line x1="390.7" y1="170.2" x2="398.7" y2="128.2" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="390.7" cy="170.2" r="2" fill="#3a4756"/><text x="398.7" y="124.19999999999999" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">flask · ~5 lambdas</text></g><g class="scope-label"><line x1="516.9" y1="206.0" x2="550.9" y2="180.0" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="516.9" cy="206.0" r="2" fill="#3a4756"/><text x="550.9" y="176.0" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">s3 · lifecycle</text></g><g class="scope-label"><line x1="401.9" y1="272.3" x2="331.9" y2="310.3" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="401.9" cy="272.3" r="2" fill="#3a4756"/><text x="331.9" y="306.3" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">rds postgresql</text></g><g class="scope-label"><line x1="626.2" y1="327.6" x2="656.2" y2="305.6" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="626.2" cy="327.6" r="2" fill="#3a4756"/><text x="656.2" y="301.6" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">parking spaces</text></g></svg>
+          <svg class="scope-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Diagram of the SCOPE system: a parking-lot camera sends photos through an IAM-secured API Gateway to a single Flask app. Photos go to S3, where a lifecycle rule deletes them seconds after processing; results go to RDS PostgreSQL and show which parking spaces are free or occupied."><rect width="800" height="420" fill="#0d1117"/><defs><pattern id="scope-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#1a222c"/></pattern></defs><rect width="800" height="420" fill="url(#scope-dots)"/><polygon points="127.2,174.5 526.7,405.1 526.7,393.8 127.2,163.2" fill="#121821" stroke="#232b36" stroke-width="1" stroke-linejoin="round"/><polygon points="672.8,320.7 526.7,405.1 526.7,393.8 672.8,309.5" fill="#0d1218" stroke="#232b36" stroke-width="1" stroke-linejoin="round"/><polygon points="273.3,78.8 672.8,309.5 526.7,393.8 127.2,163.2" fill="#18202a" stroke="#232b36" stroke-width="1" stroke-linejoin="round"/><line x1="146.7" y1="175.6" x2="146.7" y2="179.0" stroke="#232b36" stroke-width="1"/><line x1="166.2" y1="186.8" x2="166.2" y2="190.2" stroke="#232b36" stroke-width="1"/><line x1="185.7" y1="198.1" x2="185.7" y2="201.5" stroke="#232b36" stroke-width="1"/><line x1="205.1" y1="209.3" x2="205.1" y2="212.7" stroke="#232b36" stroke-width="1"/><line x1="224.6" y1="220.6" x2="224.6" y2="224.0" stroke="#232b36" stroke-width="1"/><line x1="244.1" y1="231.8" x2="244.1" y2="235.2" stroke="#232b36" stroke-width="1"/><line x1="263.6" y1="243.1" x2="263.6" y2="246.5" stroke="#232b36" stroke-width="1"/><line x1="283.1" y1="254.3" x2="283.1" y2="257.7" stroke="#232b36" stroke-width="1"/><line x1="302.6" y1="265.6" x2="302.6" y2="269.0" stroke="#232b36" stroke-width="1"/><line x1="322.1" y1="276.8" x2="322.1" y2="280.2" stroke="#232b36" stroke-width="1"/><line x1="341.5" y1="288.1" x2="341.5" y2="291.5" stroke="#232b36" stroke-width="1"/><line x1="361.0" y1="299.3" x2="361.0" y2="302.7" stroke="#232b36" stroke-width="1"/><line x1="380.5" y1="310.6" x2="380.5" y2="314.0" stroke="#232b36" stroke-width="1"/><line x1="400.0" y1="321.8" x2="400.0" y2="325.2" stroke="#232b36" stroke-width="1"/><line x1="419.5" y1="333.1" x2="419.5" y2="336.5" stroke="#232b36" stroke-width="1"/><line x1="439.0" y1="344.3" x2="439.0" y2="347.7" stroke="#232b36" stroke-width="1"/><line x1="458.5" y1="355.6" x2="458.5" y2="359.0" stroke="#232b36" stroke-width="1"/><line x1="477.9" y1="366.8" x2="477.9" y2="370.2" stroke="#232b36" stroke-width="1"/><line x1="497.4" y1="378.1" x2="497.4" y2="381.5" stroke="#232b36" stroke-width="1"/><polygon points="540.3,278.6 631.1,331.1 551.2,377.2 460.4,324.8" fill="#141b24" stroke="#2c3846" stroke-width="1" stroke-linejoin="round"/><polygon points="540.3,284.0 558.8,294.7 529.6,311.6 511.1,300.9" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="7s" begin="0.0s" repeatCount="indefinite"/></polygon><polygon points="561.1,296.1 579.7,306.8 550.4,323.6 531.9,313.0" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="9s" begin="2.6s" repeatCount="indefinite"/></polygon><polygon points="582.0,308.1 600.5,318.8 571.3,335.7 552.8,325.0" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="8s" begin="1.1s" repeatCount="indefinite"/></polygon><polygon points="602.8,320.2 621.4,330.8 592.1,347.7 573.6,337.0" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="10s" begin="4.0s" repeatCount="indefinite"/></polygon><polygon points="499.4,307.7 517.9,318.4 488.7,335.2 470.1,324.5" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="9s" begin="3.2s" repeatCount="indefinite"/></polygon><polygon points="520.2,319.7 538.7,330.4 509.5,347.3 491.0,336.6" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="7s" begin="0.6s" repeatCount="indefinite"/></polygon><polygon points="541.1,331.7 559.6,342.4 530.4,359.3 511.8,348.6" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="11s" begin="5.1s" repeatCount="indefinite"/></polygon><polygon points="561.9,343.8 580.4,354.5 551.2,371.3 532.7,360.7" fill="#2b5f66" stroke="#56b6c2" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.35"><animate attributeName="fill" values="#2b5f66;#2b5f66;#3a4756;#3a4756;#2b5f66" keyTimes="0;0.45;0.5;0.95;1" dur="8s" begin="1.9s" repeatCount="indefinite"/></polygon><path d="M224.6 131.9 L262.6 153.9 L317.2 185.4" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M224.6 131.9 L262.6 153.9 L317.2 185.4" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M419.5 223.1 L440.9 235.4 L456.5 226.4 L473.1 236.0" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M419.5 223.1 L440.9 235.4 L456.5 226.4 L473.1 236.0" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M375.6 231.5 L411.7 252.3 L386.4 266.9 L404.9 277.6" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M375.6 231.5 L411.7 252.3 L386.4 266.9 L404.9 277.6" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M445.8 301.3 L460.4 309.7 L491.6 291.7 L505.2 299.6" fill="none" stroke="#3a4756" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M445.8 301.3 L460.4 309.7 L491.6 291.7 L505.2 299.6" fill="none" stroke="#111820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g><rect x="-5.0" y="-4.0" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-3.0 2.0 L-1.6666666666666667 -0.8 L0.8333333333333334 1.6 L2.5 -1.3333333333333333 L3.5 2.0 Z" fill="#56b6c2"/><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M224.6 126.3 L262.6 148.3 L317.2 179.8"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="0s" repeatCount="indefinite"/></g><g><rect x="-5.0" y="-4.0" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-3.0 2.0 L-1.6666666666666667 -0.8 L0.8333333333333334 1.6 L2.5 -1.3333333333333333 L3.5 2.0 Z" fill="#56b6c2"/><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M224.6 126.3 L262.6 148.3 L317.2 179.8"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></g><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite" path="M375.6 228.8 L411.7 249.6 L386.4 264.2 L404.9 274.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" path="M375.6 228.8 L411.7 249.6 L386.4 264.2 L404.9 274.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="1.0s" repeatCount="indefinite" path="M445.8 298.6 L460.4 307.0 L491.6 289.0 L505.2 296.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="1.0s" repeatCount="indefinite"/></circle><circle r="3.2" fill="#56b6c2"><animateMotion dur="2.4s" begin="2.2s" repeatCount="indefinite" path="M445.8 298.6 L460.4 307.0 L491.6 289.0 L505.2 296.9"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.4s" begin="2.2s" repeatCount="indefinite"/></circle><g><rect x="-6.0" y="-5.0" width="12" height="10" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-4.0 3.0 L-2.0 -1.0 L1.0 2.0 L3.0 -1.6666666666666667 L4.5 3.0 Z" fill="#56b6c2"/><animateMotion dur="4.8s" repeatCount="indefinite" path="M419.5 218.6 L440.9 230.9 L456.5 221.9 L473.1 231.5" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.46;0.5;1" dur="4.8s" repeatCount="indefinite"/></g><polygon points="213.1,131.2 217.8,133.9 217.8,73.1 213.1,70.4" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="222.5,131.2 217.8,133.9 217.8,73.1 222.5,70.4" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="217.8,67.7 222.5,70.4 217.8,73.1 213.1,70.4" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="200.3,68.2 221.7,80.5 221.7,68.2 200.3,55.8" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="235.3,72.7 221.7,80.5 221.7,68.2 235.3,60.3" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="213.9,47.9 235.3,60.3 221.7,68.2 200.3,55.8" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><circle cx="228.5" cy="70.5" r="5" fill="#0d1117" stroke="#56b6c2" stroke-width="2"/><circle cx="228.5" cy="70.5" r="2" fill="#56b6c2"><animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/></circle><polygon points="270.4,150.3 282.1,157.0 282.1,114.3 270.4,107.5" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="293.8,150.3 282.1,157.0 282.1,114.3 293.8,107.5" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="282.1,100.8 293.8,107.5 282.1,114.3 270.4,107.5" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="239.2,168.3 250.9,175.0 250.9,132.3 239.2,125.5" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="262.6,168.3 250.9,175.0 250.9,132.3 262.6,125.5" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="250.9,118.8 262.6,125.5 250.9,132.3 239.2,125.5" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="235.3,125.5 250.9,134.5 250.9,122.2 235.3,113.2" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="297.7,107.5 250.9,134.5 250.9,122.2 297.7,95.2" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="282.1,86.2 297.7,95.2 250.9,122.2 235.3,113.2" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><g transform="translate(274.3 115.0)"><path d="M-4.5 -2 V-5 a4.5 4.5 0 0 1 9 0 V-2" fill="none" stroke="#56b6c2" stroke-width="2"/><rect x="-6.5" y="-2.5" width="13" height="10" rx="2" fill="#56b6c2"/><circle cx="0" cy="2" r="1.6" fill="#0d1117"/></g><polygon points="328.9,186.3 351.3,199.2 351.3,173.3 328.9,160.4" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="373.7,186.3 351.3,199.2 351.3,173.3 373.7,160.4" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="351.3,147.5 373.7,160.4 351.3,173.3 328.9,160.4" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 351.3 160.4)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="357.1,202.6 379.5,215.5 379.5,189.7 357.1,176.7" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="401.9,202.6 379.5,215.5 379.5,189.7 401.9,176.7" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="379.5,163.8 401.9,176.7 379.5,189.7 357.1,176.7" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="0.9s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 379.5 176.7)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="385.4,218.9 407.8,231.8 407.8,206.0 385.4,193.0" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="430.2,218.9 407.8,231.8 407.8,206.0 430.2,193.0" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="407.8,180.1 430.2,193.0 407.8,206.0 385.4,193.0" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="1.7s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 407.8 193.0)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="312.3,211.6 334.7,224.5 334.7,198.7 312.3,185.7" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="357.1,211.6 334.7,224.5 334.7,198.7 357.1,185.7" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="334.7,172.8 357.1,185.7 334.7,198.7 312.3,185.7" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="0.45s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 334.7 185.7)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><polygon points="340.6,227.9 363.0,240.8 363.0,215.0 340.6,202.0" fill="#212a35" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="385.4,227.9 363.0,240.8 363.0,215.0 385.4,202.0" fill="#19212a" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"/><polygon points="363.0,189.1 385.4,202.0 363.0,215.0 340.6,202.0" fill="#2a3542" stroke="#3a4756" stroke-width="1" stroke-linejoin="round"><animate attributeName="fill" values="#2a3542;#2b5f66;#2a3542;#2a3542" keyTimes="0;0.15;0.45;1" dur="2.4s" begin="1.3s" repeatCount="indefinite"/></polygon><text transform="matrix(0.866 0.500 -0.866 0.500 363.0 202.0)" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#56b6c2" opacity="0.85">λ</text><path d="M465.2 218.3 L465.2 252.1 A30.3 17.5 0 0 0 525.8 252.1 L525.8 218.3 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="495.5" cy="218.3" rx="30.3" ry="17.5" fill="#2a3542" stroke="#3a4756" stroke-width="1"/><ellipse cx="495.5" cy="218.3" rx="23.6" ry="13.7" fill="#0d1117" stroke="#3a4756" stroke-width="1"/><g transform="translate(495.5 216.3)"><g><rect x="-8.0" y="-6.0" width="16" height="12" rx="1.5" fill="#e2e8f0" stroke="#56b6c2" stroke-width="1.2"/><path d="M-6.0 4.0 L-2.6666666666666665 -1.2 L1.3333333333333333 2.4 L4.0 -2.0 L6.5 4.0 Z" fill="#56b6c2"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.53;0.78;0.9;1" dur="4.8s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 -6;0 -6;0 0;0 2;0 9;0 9" keyTimes="0;0.5;0.56;0.78;0.9;1" dur="4.8s" repeatCount="indefinite"/></g></g><ellipse cx="495.5" cy="218.3" rx="30.3" ry="17.5" fill="none" stroke="#56b6c2" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.8;0.86;0.95;1" dur="4.8s" repeatCount="indefinite"/></ellipse><path d="M397.7 283.1 L397.7 292.6 A27.6 15.9 0 0 0 452.90000000000003 292.6 L452.90000000000003 283.1 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="425.3" cy="283.1" rx="27.6" ry="15.9" fill="#2a3542" stroke="#3a4756" stroke-width="1"/><path d="M397.7 271.9 L397.7 281.3 A27.6 15.9 0 0 0 452.90000000000003 281.3 L452.90000000000003 271.9 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="425.3" cy="271.9" rx="27.6" ry="15.9" fill="#2a3542" stroke="#3a4756" stroke-width="1"/><path d="M397.7 260.6 L397.7 270.1 A27.6 15.9 0 0 0 452.90000000000003 270.1 L452.90000000000003 260.6 Z" fill="#212a35" stroke="#3a4756" stroke-width="1"/><ellipse cx="425.3" cy="260.6" rx="27.6" ry="15.9" fill="#2a3542" stroke="#56b6c2" stroke-width="1"/><g class="scope-label"><line x1="224.6" y1="54.1" x2="218.6" y2="34.1" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="224.6" cy="54.1" r="2" fill="#3a4756"/><text x="218.6" y="30.1" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">camera</text></g><g class="scope-label"><line x1="289.9" y1="90.7" x2="307.9" y2="58.7" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="289.9" cy="90.7" r="2" fill="#3a4756"/><text x="307.9" y="54.7" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">api gateway · iam</text></g><g class="scope-label"><line x1="390.7" y1="170.2" x2="398.7" y2="128.2" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="390.7" cy="170.2" r="2" fill="#3a4756"/><text x="398.7" y="124.19999999999999" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">flask app</text></g><g class="scope-label"><line x1="516.9" y1="206.0" x2="550.9" y2="180.0" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="516.9" cy="206.0" r="2" fill="#3a4756"/><text x="550.9" y="176.0" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">s3 · lifecycle</text></g><g class="scope-label"><line x1="401.9" y1="272.3" x2="331.9" y2="310.3" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="401.9" cy="272.3" r="2" fill="#3a4756"/><text x="331.9" y="306.3" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">rds postgresql</text></g><g class="scope-label"><line x1="626.2" y1="327.6" x2="656.2" y2="305.6" stroke="#3a4756" stroke-width="1" stroke-dasharray="2 3"/><circle cx="626.2" cy="327.6" r="2" fill="#3a4756"/><text x="656.2" y="301.6" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#94a3b3" text-anchor="middle">parking spaces</text></g></svg>
           <span class="cover-note">cameras · yolo · aws</span>
           <span class="scope-readout" aria-hidden="true">photos stored: <b>0</b></span>
           <span class="cover-title">scope</span>
         </div>
-        <div class="project-head">
-          <h3>Undergraduate Research Assistant</h3>
-          <span class="project-status">2026–present</span>
-        </div>
-        <p class="experience-org">SCOPE Project (Software Team) · IoT Lab, UPRM</p>
+        <p class="experience-org">SCOPE · IoT Lab, UPRM · Sep 2026–present</p>
+        <h3>Undergraduate Research Assistant</h3>
         <p class="experience-summary">
-          SCOPE monitors campus parking lots with cameras: YOLO models locate each
-          space and predict whether it is occupied.
+          SCOPE shows live parking occupancy for the UPRM campus. On the
+          software team, I helped move its inherited AWS backend into one Flask
+          app and built the pipeline that deploys it.
         </p>
-        <ul class="experience-points">
-          <li>
-            Migrated the backend with the team from <strong>~40 Lambda functions
-            to a Flask app on about 5</strong>.
-          </li>
-          <li>
-            Secured unauthenticated API routes with <strong>IAM authorization and
-            rate limiting</strong>.
-          </li>
-          <li>
-            Built S3 lifecycle rules and an event-driven Lambda that delete processed
-            photos within seconds: <strong>~12 GB removed</strong>.
-          </li>
-        </ul>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-value">40+ → 1</span>
+            <span class="metric-label">Lambda functions merged into one Flask app</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">21 → 10 s</span>
+            <span class="metric-label">sign-in time, about half</span>
+          </div>
+        </div>
+        <div class="project-tags">
+          <span>AWS Lambda</span>
+          <span>Flask</span>
+          <span>PostgreSQL</span>
+          <span>GitHub Actions</span>
+        </div>
         <details class="experience-more">
           <summary>more about this role</summary>
           <ul class="experience-points">
             <li>
-              Production serverless AWS backend (API Gateway, S3, SQS, RDS
-              PostgreSQL), inherited from a previous capstone team.
+              Helped migrate the backend from <strong>40+ AWS Lambda functions
+              to a single Flask application</strong>, cutting sign-in time from
+              ~21 s to ~10 s.
             </li>
             <li>
-              The Flask app runs inside the Lambdas through an adapter that turns
-              each Lambda event into the request Flask expects.
+              Built a <strong>GitHub Actions CI/CD pipeline</strong> with
+              automated tests, change-set review before every deploy, and
+              automatic rollback on failure.
             </li>
             <li>
-              Measured API latency to separate cold-start from warm response times.
+              Restored nightly jobs that had silently failed for months,
+              bringing the dashboard’s statistics back online.
             </li>
             <li>
-              Set up GitHub Actions CI with automated tests; changes ship through
-              pull requests and code reviews.
+              Secured the API with <strong>IAM authorization</strong> and added
+              rate-limited, read-only API keys for a partner app.
             </li>
             <li>
-              Next: improving the web app and building a mobile app so students can
-              see in real time which parking spaces are free.
+              Made parking-lot photos be permanently deleted right after
+              processing, for privacy.
             </li>
           </ul>
+          <div class="project-tags">
+            <span>API Gateway</span>
+            <span>S3</span>
+            <span>IAM</span>
+            <span>CloudFormation</span>
+            <span>Python</span>
+          </div>
         </details>
-        <div class="project-tags">
-          <span>AWS</span>
-          <span>Lambda</span>
-          <span>Flask</span>
-          <span>API Gateway</span>
-          <span>S3</span>
-          <span>IAM</span>
-          <span>CloudFormation</span>
-          <span>GitHub Actions</span>
-          <span>Python</span>
-        </div>
       </article>
     </section>
 
@@ -1481,9 +1480,6 @@
   </main>
 
   <footer>
-    <!-- Signature: "Jorge Burgos" set in Mrs Saint Delafield (SIL Open Font
-         License), converted to paths so it can draw itself -->
-    <div class="footer-sign"><svg class="signature" viewBox="-64 -792 4000 1230" role="img" aria-label="Jorge Burgos"><path pathLength="1" style="--i: 0" d="M281 -158Q327 -123 417 -123H421Q477 -227 528 -315Q375 -225 281 -158ZM871 -631Q871 -665 825 -671Q738 -570 633 -405Q750 -475 810.5 -528.0Q871 -581 871 -631ZM261 -177Q355 -243 552 -357Q672 -563 769 -671Q664 -664 563.0 -619.0Q462 -574 392.5 -511.5Q323 -449 280.5 -378.5Q238 -308 238.0 -257.0Q238 -206 261 -177ZM410 -103H389Q301 -103 247 -134Q-9 55 -9 237Q-9 349 69 349Q106 349 144 311Q166 290 183.5 271.0Q201 252 226.5 213.0Q252 174 268.5 147.5Q285 121 315.0 68.5Q345 16 360.5 -13.0Q376 -42 410 -103ZM895 -633Q894 -574 821.0 -511.0Q748 -448 606 -362Q528 -236 465 -126Q562 -141 629 -197Q633 -200 638.0 -200.0Q643 -200 643.0 -194.5Q643 -189 621.0 -172.5Q599 -156 552.5 -136.0Q506 -116 455 -108Q296 162 236 238Q155 341 106 368Q76 384 48 384Q5 384 -19.5 346.0Q-44 308 -44 260Q-44 50 225 -151Q186 -186 186.0 -246.5Q186 -307 232.5 -381.5Q279 -456 356.5 -522.0Q434 -588 548.5 -635.0Q663 -682 785 -689Q832 -738 867 -764Q879 -772 897.5 -772.0Q916 -772 916 -762Q916 -757 902.0 -747.0Q888 -737 881 -731L840 -688Q863 -683 879.0 -667.0Q895 -651 895 -633Z"/><path pathLength="1" style="--i: 1" d="M754 -86Q810 -86 888 -149L905 -144Q807 -62 736 -62Q728 -62 724 -63Q697 -30 665.0 -9.5Q633 11 609 11Q571 11 571.0 -31.5Q571 -74 642 -145Q630 -174 630.0 -206.0Q630 -238 653.0 -258.0Q676 -278 706.5 -278.0Q737 -278 758.0 -258.0Q779 -238 779 -201Q779 -144 742 -87Q746 -86 754 -86ZM722 -96Q753 -148 753.0 -184.5Q753 -221 735.0 -238.5Q717 -256 700 -256Q665 -256 665.0 -220.0Q665 -184 681.0 -148.5Q697 -113 722 -96ZM612 -37Q612 -17 638.0 -17.0Q664 -17 704 -70Q677 -84 656 -119Q612 -71 612 -37Z"/><path pathLength="1" style="--i: 2" d="M1129 -166Q1136 -171 1142.0 -171.0Q1148 -171 1148 -164V-162Q1073 -102 1000.0 -49.5Q927 3 893 3Q868 3 868.0 -24.0Q868 -51 892.0 -78.0Q916 -105 939.5 -125.0Q963 -145 963.0 -151.5Q963 -158 955.5 -166.5Q948 -175 943 -178Q926 -161 869 -116L865 -131Q928 -181 938 -198V-207Q938 -232 943.0 -241.0Q948 -250 967.0 -266.0Q986 -282 993.0 -282.0Q1000 -282 1005.5 -277.0Q1011 -272 1011.0 -267.0Q1011 -262 1007.5 -255.5Q1004 -249 1000.5 -244.5Q997 -240 991.0 -233.5Q985 -227 983.5 -224.5Q982 -222 980.5 -216.0Q979 -210 974.0 -206.0Q969 -202 969.0 -196.0Q969 -190 977.0 -169.5Q985 -149 985.0 -139.5Q985 -130 948.0 -94.5Q911 -59 911 -37Q911 -25 922 -25Q936 -25 974 -50L986 -58Q1051 -103 1108 -149Z"/><path pathLength="1" style="--i: 3" d="M1426 -166Q1433 -171 1439.0 -171.0Q1445 -171 1445 -164V-162Q1348 -82 1293 -46L1093 84L1031 171Q887 368 887 383Q871 418 856 418Q837 418 837.0 393.0Q837 368 861.5 326.0Q886 284 910 258L1005 158Q1017 139 1054.0 88.0Q1091 37 1103 20L1146 -44L1148 -48Q1148 -50 1146 -50Q1087 -1 1048.0 -1.0Q1009 -1 1009.0 -23.5Q1009 -46 1039.0 -83.0Q1069 -120 1111.5 -155.0Q1154 -190 1205.5 -215.5Q1257 -241 1296.5 -241.0Q1336 -241 1336 -213Q1336 -193 1298.5 -165.0Q1261 -137 1252.5 -137.0Q1244 -137 1244 -141Q1244 -147 1252 -152Q1286 -176 1286.0 -197.5Q1286 -219 1268 -219Q1224 -219 1145.5 -144.5Q1067 -70 1067 -39Q1067 -30 1081.5 -30.0Q1096 -30 1131.0 -53.5Q1166 -77 1184 -99L1211 -133Q1216 -140 1224.0 -140.0Q1232 -140 1238.0 -135.0Q1244 -130 1244 -125L1123 43L1271 -50Q1337 -90 1403 -146Z"/><path pathLength="1" style="--i: 4" d="M1683 -166Q1690 -171 1696.0 -171.0Q1702 -171 1702 -164V-162Q1598 -76 1529.0 -33.0Q1460 10 1404 10Q1359 10 1359 -34Q1359 -99 1425.0 -167.5Q1491 -236 1536 -236Q1561 -236 1561 -208Q1556 -153 1403 -60V-50Q1403 -17 1437.5 -17.0Q1472 -17 1512 -40Q1590 -86 1658 -145ZM1510 -205Q1488 -205 1453.5 -168.0Q1419 -131 1407 -84Q1455 -113 1488.0 -145.5Q1521 -178 1521.0 -191.5Q1521 -205 1510 -205Z"/><path pathLength="1" style="--i: 5" d="M2360 -394Q2360 -394 2404 -397Q2475 -397 2509.5 -370.5Q2544 -344 2544.0 -295.5Q2544 -247 2500.0 -182.0Q2456 -117 2386 -64H2443Q2478 -64 2492.0 -67.0Q2506 -70 2508 -70Q2522 -70 2522.0 -55.0Q2522 -40 2502 -39Q2425 -39 2354 -41Q2242 30 2134 30Q2083 30 2053.0 11.0Q2023 -8 2023.0 -27.5Q2023 -47 2039.5 -58.0Q2056 -69 2086 -69Q2203 -69 2348 -64Q2408 -113 2444.0 -177.5Q2480 -242 2480 -294Q2480 -377 2391 -377Q2356 -377 2318.5 -366.0Q2281 -355 2273.5 -350.5Q2266 -346 2264 -346Q2258 -346 2258.0 -354.5Q2258 -363 2284 -375Q2398 -430 2507.0 -521.5Q2616 -613 2616 -652Q2616 -670 2588 -670Q2474 -669 2275 -499Q2235 -396 2143.5 -246.0Q2052 -96 1952.0 22.5Q1852 141 1803 141Q1773 141 1773 110Q1773 39 1907.5 -143.0Q2042 -325 2212 -478Q2242 -551 2242.0 -584.5Q2242 -618 2226.0 -637.5Q2210 -657 2179 -666Q2130 -679 2075.5 -679.0Q2021 -679 1992.0 -676.5Q1963 -674 1921.5 -666.5Q1880 -659 1854.0 -640.5Q1828 -622 1828.0 -593.5Q1828 -565 1856.0 -549.5Q1884 -534 1924.5 -528.0Q1965 -522 2005.0 -515.0Q2045 -508 2073.0 -487.5Q2101 -467 2101 -430Q2101 -420 2096.5 -420.0Q2092 -420 2089.5 -423.0Q2087 -426 2081 -435Q2072 -448 2054.5 -455.0Q2037 -462 2000.5 -468.5Q1964 -475 1931.5 -482.5Q1899 -490 1866.0 -502.0Q1833 -514 1813.0 -536.0Q1793 -558 1793.0 -587.5Q1793 -617 1818.0 -640.0Q1843 -663 1884 -676Q1968 -701 2059 -701Q2295 -701 2295 -577Q2295 -566 2290 -544Q2492 -707 2618 -707Q2674 -707 2674 -673Q2674 -624 2571.5 -534.0Q2469 -444 2360 -394ZM1828 112Q1857 112 1983.5 -73.5Q2110 -259 2186 -419Q2036 -276 1920.5 -121.5Q1805 33 1805 89Q1805 112 1828 112ZM2317 -42 2136 -46Q2059 -46 2059 -23Q2059 -10 2085.0 1.5Q2111 13 2145 13Q2234 13 2317 -42Z"/><path pathLength="1" style="--i: 6" d="M2681 -13Q2681 -28 2695.5 -52.0Q2710 -76 2711.0 -80.0Q2712 -84 2709.0 -84.0Q2706 -84 2700.5 -78.5Q2695 -73 2639.5 -36.5Q2584 0 2563 0Q2549 0 2549.0 -18.0Q2549 -36 2605.0 -111.0Q2661 -186 2684 -186Q2689 -186 2693.5 -181.5Q2698 -177 2698.0 -174.5Q2698 -172 2646.5 -113.0Q2595 -54 2595 -37Q2595 -33 2599 -33Q2618 -33 2681.0 -84.0Q2744 -135 2770.5 -163.0Q2797 -191 2812.0 -191.0Q2827 -191 2827 -178Q2827 -170 2821.0 -162.0Q2815 -154 2798.5 -133.5Q2782 -113 2768 -95Q2729 -45 2729.0 -32.5Q2729 -20 2739.5 -20.0Q2750 -20 2791 -48Q2867 -98 2930 -149L2952 -167Q2959 -172 2964.0 -172.0Q2969 -172 2969 -166V-163Q2973 -163 2915.5 -119.0Q2858 -75 2792.5 -31.0Q2727 13 2710 13Q2681 13 2681 -13Z"/><path pathLength="1" style="--i: 7" d="M3171 -166Q3178 -171 3184.0 -171.0Q3190 -171 3190 -164V-162Q3115 -102 3042.0 -49.5Q2969 3 2935 3Q2910 3 2910.0 -24.0Q2910 -51 2934.0 -78.0Q2958 -105 2981.5 -125.0Q3005 -145 3005.0 -151.5Q3005 -158 2997.5 -166.5Q2990 -175 2985 -178Q2968 -161 2911 -116L2907 -131Q2970 -181 2980 -198V-207Q2980 -232 2985.0 -241.0Q2990 -250 3009.0 -266.0Q3028 -282 3035.0 -282.0Q3042 -282 3047.5 -277.0Q3053 -272 3053.0 -267.0Q3053 -262 3049.5 -255.5Q3046 -249 3042.5 -244.5Q3039 -240 3033.0 -233.5Q3027 -227 3025.5 -224.5Q3024 -222 3022.5 -216.0Q3021 -210 3016.0 -206.0Q3011 -202 3011.0 -196.0Q3011 -190 3019.0 -169.5Q3027 -149 3027.0 -139.5Q3027 -130 2990.0 -94.5Q2953 -59 2953 -37Q2953 -25 2964 -25Q2978 -25 3016 -50L3028 -58Q3093 -103 3150 -149Z"/><path pathLength="1" style="--i: 8" d="M3468 -166Q3475 -171 3481.0 -171.0Q3487 -171 3487 -164V-162Q3390 -82 3335 -46L3135 84L3073 171Q2929 368 2929 383Q2913 418 2898 418Q2879 418 2879.0 393.0Q2879 368 2903.5 326.0Q2928 284 2952 258L3047 158Q3059 139 3096.0 88.0Q3133 37 3145 20L3188 -44L3190 -48Q3190 -50 3188 -50Q3129 -1 3090.0 -1.0Q3051 -1 3051.0 -23.5Q3051 -46 3081.0 -83.0Q3111 -120 3153.5 -155.0Q3196 -190 3247.5 -215.5Q3299 -241 3338.5 -241.0Q3378 -241 3378 -213Q3378 -193 3340.5 -165.0Q3303 -137 3294.5 -137.0Q3286 -137 3286 -141Q3286 -147 3294 -152Q3328 -176 3328.0 -197.5Q3328 -219 3310 -219Q3266 -219 3187.5 -144.5Q3109 -70 3109 -39Q3109 -30 3123.5 -30.0Q3138 -30 3173.0 -53.5Q3208 -77 3226 -99L3253 -133Q3258 -140 3266.0 -140.0Q3274 -140 3280.0 -135.0Q3286 -130 3286 -125L3165 43L3313 -50Q3379 -90 3445 -146Z"/><path pathLength="1" style="--i: 9" d="M3545 -86Q3601 -86 3679 -149L3696 -144Q3598 -62 3527 -62Q3519 -62 3515 -63Q3488 -30 3456.0 -9.5Q3424 11 3400 11Q3362 11 3362.0 -31.5Q3362 -74 3433 -145Q3421 -174 3421.0 -206.0Q3421 -238 3444.0 -258.0Q3467 -278 3497.5 -278.0Q3528 -278 3549.0 -258.0Q3570 -238 3570 -201Q3570 -144 3533 -87Q3537 -86 3545 -86ZM3513 -96Q3544 -148 3544.0 -184.5Q3544 -221 3526.0 -238.5Q3508 -256 3491 -256Q3456 -256 3456.0 -220.0Q3456 -184 3472.0 -148.5Q3488 -113 3513 -96ZM3403 -37Q3403 -17 3429.0 -17.0Q3455 -17 3495 -70Q3468 -84 3447 -119Q3403 -71 3403 -37Z"/><path pathLength="1" style="--i: 10" d="M3897 -166Q3905 -171 3910.5 -171.0Q3916 -171 3916 -164V-162Q3839 -97 3753.5 -40.0Q3668 17 3645.0 17.0Q3622 17 3606.5 8.5Q3591 0 3591.0 -11.0Q3591 -22 3597.0 -29.5Q3603 -37 3608.0 -37.0Q3613 -37 3624.5 -21.5Q3636 -6 3647 -6Q3670 -6 3683.0 -55.0Q3696 -104 3696.0 -122.5Q3696 -141 3693.5 -141.0Q3691 -141 3689 -139L3660 -116L3656 -131Q3719 -181 3729 -198Q3735 -214 3746 -214Q3753 -214 3753.0 -209.0Q3753 -204 3746.0 -187.5Q3739 -171 3727.5 -113.0Q3716 -55 3716.0 -46.0Q3716 -37 3721 -37Q3791 -80 3869 -144Z"/></svg></div>
     <p>© 2026 Jorge Burgos · Built with plain HTML/CSS/JS · Hosted on GitHub Pages</p>
   </footer>
 
@@ -1496,13 +1492,13 @@
        ============================================================ */
     const PROJECTS = [
       {
-        name: "Car Tracking System: Data Pipeline, API & Analytics Dashboard",
+        name: "Car Tracking System",
         description:
-          "Team project: an ETL pipeline with data validation into PostgreSQL / " +
-          "PostGIS, a 28-endpoint FastAPI API, and a Streamlit map app with an " +
-          "AI assistant (MCP). Live on Google Cloud Run.",
+          "I built the ETL pipeline and initial backend for a team dashboard " +
+          "that maps vehicle routes and answers questions about fleet data.",
+        metric: { value: "28", label: "REST endpoints · Google Cloud Run" },
         language: "Python",
-        tags: ["pandas", "PostgreSQL", "PostGIS", "FastAPI", "Streamlit", "Docker", "MCP"],
+        tags: ["FastAPI", "PostGIS", "Streamlit", "MCP"],
         status: "Completed",
         url: "https://github.com/DBSpring26/db-project-spring2026-cartracking-3neuronas",
         detailUrl: "car-tracking.html",
@@ -1514,10 +1510,28 @@
         featured: true,
       },
       {
+        name: "MentorPi Autonomous Navigation",
+        description:
+          "I built the hybrid planner for a team robot that finds itself on a " +
+          "track map and drives to each goal, tested live on the real robot.",
+        metric: { value: "12/12", label: "goals reached in Gazebo" },
+        language: "Python",
+        tags: ["ROS 2", "Nav2", "Hybrid-A*", "Gazebo"],
+        status: "Completed",
+        url: "https://github.com/jorge-burgos10/mentorpi-autonomous-navigation",
+        detailUrl: "mentorpi.html",
+        image: "images/covers/mentorpi.svg",
+        coverTitle: "mentorpi",
+        coverNote: "ROS 2 · Nav2",
+        // Wide like the first card, so the two smaller cards below share a row.
+        featured: true,
+      },
+      {
         name: "EV Charging Station Reservation System",
         description:
-          "Java reservation system for 5 UPRM charging stations, with " +
-          "conflict detection, an automated wait queue, and stack-based undo.",
+          "Reservations for UPRM charging stations, with conflict detection, " +
+          "an automatic wait queue and undo.",
+        metric: { value: "5", label: "charging stations on campus" },
         language: "Java",
         tags: ["Java", "Data Structures"],
         status: "Completed",
@@ -1529,8 +1543,9 @@
       {
         name: "PA-RISC Pipelined Processor",
         description:
-          "5-stage pipelined PA-RISC processor in Verilog with hazard " +
-          "detection, a 32-bit ALU, and a test bench that loads binary programs.",
+          "A pipelined processor in Verilog with hazard detection and a test " +
+          "bench that runs binary programs.",
+        metric: { value: "5", label: "pipeline stages · 32-bit ALU" },
         language: "Verilog",
         tags: ["Verilog", "Icarus Verilog", "Computer Architecture"],
         status: "Completed",
@@ -1561,6 +1576,16 @@
 
       const description = document.createElement("p");
       description.textContent = project.description;
+
+      // Optional headline number, e.g. "28 REST endpoints".
+      const metric = document.createElement("p");
+      if (project.metric) {
+        metric.className = "project-metric";
+        const value = document.createElement("span");
+        value.className = "metric-value";
+        value.textContent = project.metric.value;
+        metric.append(value, project.metric.label);
+      }
 
       const tags = document.createElement("div");
       tags.className = "project-tags";
@@ -1610,6 +1635,8 @@
 
       meta.appendChild(links);
 
+      const parts = project.metric ? [head, description, metric, tags, meta] : [head, description, tags, meta];
+
       // Projects with cover art show it above the details; the featured
       // one renders wide, with the cover on one side and details on the other.
       if (project.image) {
@@ -1654,11 +1681,11 @@
 
         const body = document.createElement("div");
         body.className = "project-body";
-        body.append(head, description, tags, meta);
+        body.append(...parts);
 
         card.append(thumb, body);
       } else {
-        card.append(head, description, tags, meta);
+        card.append(...parts);
       }
       return card;
     }
@@ -1686,7 +1713,7 @@
     const cameFromCaseStudy = (() => {
       try {
         const from = new URL(document.referrer);
-        return from.origin === location.origin && /(car-tracking|ai-portfolio)\.html$/.test(from.pathname);
+        return from.origin === location.origin && /(car-tracking|mentorpi|ai-portfolio)\.html$/.test(from.pathname);
       } catch (error) {
         return false;
       }
@@ -1889,27 +1916,6 @@
 
       grid.before(bar);
       apply("core");
-    })();
-
-    /* ============================================================
-       Footer signature: draw it once, when the footer is in view
-       ============================================================ */
-    (() => {
-      const sig = document.querySelector(".signature");
-      if (!sig) return;
-      if (!("IntersectionObserver" in window)) {
-        sig.classList.add("signed");
-        return;
-      }
-      new IntersectionObserver(
-        (entries, obs) => {
-          if (entries[0].isIntersecting) {
-            sig.classList.add("signed");
-            obs.disconnect();
-          }
-        },
-        { threshold: 0.6 }
-      ).observe(sig);
     })();
 
     /* ============================================================

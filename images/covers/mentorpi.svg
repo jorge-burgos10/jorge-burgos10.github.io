@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <!-- Top-down map cover art for the MentorPi navigation project card:
+       the CETL track (chamfered corner and divider wall), the inflated
+       costmap around the walls, the planned path, the driven trajectory
+       and the robot's LiDAR. The title is drawn by the page (HTML) so it
+       uses the site font. Track scale: 160 px per meter. -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#141b24" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="#0d1117"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <!-- Inflated costmap around the walls -->
+  <g fill="none" stroke="#56b6c2" stroke-linejoin="round" stroke-linecap="round" opacity="0.07">
+    <path d="M150 50H686L774 130V426H150Z" stroke-width="48"/>
+    <path d="M374 50V314" stroke-width="48"/>
+  </g>
+
+  <!-- Walls -->
+  <g fill="none" stroke="#283340" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 50H686L774 130V426H150Z"/>
+    <path d="M374 50V314"/>
+  </g>
+
+  <!-- Planned path (global plan) -->
+  <path class="pop" style="--d: 0.6s; --o: 0.7" d="M230 130L322 300Q342 362 400 362H630" fill="none" stroke="#94a3b3" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- Driven trajectory -->
+  <path class="draw" pathLength="1" d="M230 130C236 170 258 225 290 280S340 368 380 366S470 346 500 346H560" fill="none" stroke="#56b6c2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Start pose -->
+  <circle cx="230" cy="130" r="7" fill="#0d1117" stroke="#94a3b3" stroke-width="2.5"/>
+
+  <!-- Goal -->
+  <g class="pop" style="--d: 1.2s">
+    <circle cx="630" cy="346" r="22" fill="none" stroke="#56b6c2" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="M620 336L640 356M640 336L620 356" stroke="#56b6c2" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Robot with its LiDAR hits on the nearby walls -->
+  <g class="pop" style="--d: 1.4s">
+    <g stroke="#56b6c2" stroke-width="1" opacity="0.18">
+      <path d="M560 346L774 300M560 346L774 346M560 346L774 392M560 346L700 426M560 346L560 426M560 346L440 426M560 346L374 314"/>
+    </g>
+    <g fill="#56b6c2" opacity="0.8">
+      <circle cx="774" cy="300" r="3"/>
+      <circle cx="774" cy="346" r="3"/>
+      <circle cx="774" cy="392" r="3"/>
+      <circle cx="700" cy="426" r="3"/>
+      <circle cx="560" cy="426" r="3"/>
+      <circle cx="440" cy="426" r="3"/>
+      <circle cx="374" cy="314" r="3"/>
+    </g>
+    <rect x="542" y="333" width="36" height="26" rx="5" fill="#0d1117" stroke="#56b6c2" stroke-width="2.5"/>
+    <circle cx="560" cy="346" r="5" fill="#56b6c2"/>
+  </g>
+</svg>

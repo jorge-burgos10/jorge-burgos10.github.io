@@ -327,13 +327,16 @@ p, li {
    Shared cover between the project card and the case study:
    on navigation the cover morphs from one page to the other.
    ============================================================ */
-::view-transition-group(car-tracking-cover) {
+::view-transition-group(car-tracking-cover),
+::view-transition-group(mentorpi-cover) {
   animation-duration: 0.5s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(car-tracking-cover),
-::view-transition-new(car-tracking-cover) {
+::view-transition-new(car-tracking-cover),
+::view-transition-old(mentorpi-cover),
+::view-transition-new(mentorpi-cover) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -341,11 +344,13 @@ p, li {
 
 /* Inside the morph, show the destination cover right away and drop the
    old one quickly, so its label doesn't appear twice while it moves. */
-::view-transition-old(car-tracking-cover) {
+::view-transition-old(car-tracking-cover),
+::view-transition-old(mentorpi-cover) {
   animation: vt-page-out 0.12s ease-in both;
 }
 
-::view-transition-new(car-tracking-cover) {
+::view-transition-new(car-tracking-cover),
+::view-transition-new(mentorpi-cover) {
   animation: none;
 }
 
