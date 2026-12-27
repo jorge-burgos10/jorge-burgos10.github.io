@@ -492,6 +492,107 @@
       font-family: var(--font-mono);
       font-size: 0.8rem;
     }
+
+    /* ============================================================
+       AI Assistant trace — recorded question, tool, API reply, answer
+       ============================================================ */
+    .trace {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-card);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .trace-questions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .trace-questions button {
+      font: inherit;
+      font-size: 0.85rem;
+      text-align: left;
+      color: var(--text-muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .trace-questions button:hover {
+      color: var(--text);
+    }
+
+    .trace-questions button[aria-pressed="true"] {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .trace-steps {
+      list-style: none;
+      /* Same height for every question, so the page doesn't jump */
+      min-height: 19rem;
+    }
+
+    .trace-steps li {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: 0.25rem 1rem;
+      padding: 0.7rem 0;
+      border-top: 1px solid var(--border);
+      animation: trace-in 0.25s ease-out calc(var(--i) * 0.35s) backwards;
+    }
+
+    @keyframes trace-in {
+      from { opacity: 0; }
+    }
+
+    .trace-label {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .trace-steps pre,
+    .trace-steps code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .trace-steps .trace-answer {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .shot .trace-note {
+      font-size: 0.8rem;
+      margin: 0.9rem 0 0;
+    }
+
+    @media (max-width: 560px) {
+      .trace-steps li {
+        grid-template-columns: 1fr;
+      }
+
+      .trace-steps {
+        min-height: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .trace-steps li {
+        animation: none;
+      }
+    }
   </style>
 </head>
 
@@ -710,6 +811,15 @@
           gemini-3.5-flash-lite model with an MCP server exposing the REST API as tools, keeps conversation
           context, and refuses out-of-scope questions.
         </p>
+        <div class="trace" id="assistant-trace" hidden>
+          <div class="trace-questions" role="group" aria-label="Example questions"></div>
+          <ol class="trace-steps" aria-live="polite"></ol>
+          <p class="trace-note">
+            Recorded from the live demo on December 27, 2026. The chat only
+            shows the answer; the tool and API call come from the project’s
+            code, and the data is what that endpoint returned the same day.
+          </p>
+        </div>
         <figure class="figure">
           <img src="images/car-tracking/ai-assistant.webp" width="2111" height="2388" alt="AI Assistant chat answering fleet questions with live API data" loading="lazy" />
         </figure>
@@ -995,6 +1105,104 @@
       if (!prefersReducedMotion) ensureTitleCursor();
       fadeEls.forEach(reveal);
     });
+
+    /* ============================================================
+       AI Assistant trace
+       ------------------------------------------------------------
+       Real questions and answers recorded from the demo, with the API
+       data behind them. Nothing here calls the API or the model.
+       ============================================================ */
+    (() => {
+      const box = document.getElementById("assistant-trace");
+      if (!box) return;
+
+      const TRACES = [
+        {
+          question: "Where is vehicle 3 right now?",
+          tool: "get_vehicle_location(vehicle_id=3)",
+          call: "GET /vehicles/3/current-location",
+          data:
+            '{ "plate_number": "PR-0003", "last_ts": "2026-02-11T05:49:51",\n' +
+            '  "last_geom": { "coordinates": [-67.1477303, 18.2350167] },\n' +
+            '  "speed_kph": 8.28, "heading_deg": 121.97, … }',
+          answer:
+            "Vehicle 3 (plate number PR-0003) was last located at coordinates " +
+            "(-67.1477303, 18.2350167) on 2026-02-11 at 05:49:51. At that time, it was " +
+            "moving at a speed of 8.28 kph with a heading of 121.97°.",
+        },
+        {
+          question: "How far did vehicle 3 travel on its trips?",
+          tool: "get_vehicle_trips(vehicle_id=3)",
+          call: "GET /vehicles/3/trips",
+          data:
+            '{ "items": [ { "trip_id": 30, "distance_km": 0.609 },\n' +
+            '  { "trip_id": 29, "distance_km": 1.15 }, … ], "count": 10 }',
+          answer:
+            "Vehicle 3 (PR-0003) has recorded a total of 10 trips with a combined " +
+            "distance of approximately 14.69 km.",
+        },
+        {
+          question: "Which day had the most pings?",
+          tool: "get_pings_per_day()",
+          call: "GET /stats/pings-per-day",
+          data:
+            '{ "items": [ …, { "day": "2026-01-16", "count": 1196 }, …,\n' +
+            '  { "day": "2026-02-11", "count": 1081 } ] }',
+          answer:
+            "The day with the most location pings across the fleet was January 16, " +
+            "2026, with a total of 1,196 pings.",
+        },
+        {
+          question: "Can you give me a pizza recipe?",
+          refused: "Not about the fleet, so it is refused without fetching any data.",
+          answer:
+            "I can only help with questions about the Car Tracking system: vehicles, " +
+            "trips, location pings, parking areas, road segments, and fleet statistics.",
+        },
+      ];
+
+      const bar = box.querySelector(".trace-questions");
+      const list = box.querySelector(".trace-steps");
+
+      const addStep = (label, tag, text) => {
+        const item = document.createElement("li");
+        item.style.setProperty("--i", list.children.length);
+        const name = document.createElement("span");
+        name.className = "trace-label";
+        name.textContent = label;
+        const value = document.createElement(tag);
+        if (tag === "p") value.className = "trace-answer";
+        value.textContent = text;
+        item.append(name, value);
+        list.appendChild(item);
+      };
+
+      const show = (trace, button) => {
+        bar.querySelectorAll("button").forEach((other) => {
+          other.setAttribute("aria-pressed", String(other === button));
+        });
+        list.replaceChildren();
+        addStep("question", "p", trace.question);
+        if (trace.refused) {
+          addStep("scope check", "p", trace.refused);
+        } else {
+          addStep("tool", "code", trace.tool);
+          addStep("api call", "code", trace.call);
+          addStep("data", "pre", trace.data);
+        }
+        addStep("answer", "p", trace.answer);
+      };
+
+      TRACES.forEach((trace) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = trace.question;
+        button.addEventListener("click", () => show(trace, button));
+        bar.appendChild(button);
+      });
+      show(TRACES[0], bar.firstElementChild);
+      box.hidden = false;
+    })();
 
     /* ============================================================
        A hello for whoever opens the developer console

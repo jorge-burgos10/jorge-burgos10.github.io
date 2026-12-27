@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PA-RISC Pipelined Processor: a five-stage processor in Verilog with forwarding and hazard detection. Step through a real load-use hazard, cycle by cycle. By Jorge Burgos." />
+  <title>PA-RISC Pipelined Processor — Case Study · Jorge Burgos</title>
+
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="canonical" href="https://jorgeburgos.me/pa-risc.html" />
+
+  <!-- Link preview (LinkedIn, WhatsApp, Slack, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jorgeburgos.me/pa-risc.html" />
+  <meta property="og:title" content="PA-RISC Pipelined Processor — Case Study · Jorge Burgos" />
+  <meta property="og:description" content="A five-stage PA-RISC processor in Verilog. Step through a real load-use hazard, cycle by cycle." />
+  <meta property="og:image" content="https://jorgeburgos.me/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jorge Burgos, Computer Engineering at UPRM: backend, data, automation, cloud" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Draw the "jb." logo once per browser session (skipped for reduced motion) -->
+  <script>
+    try {
+      if (
+        !sessionStorage.getItem("logoAnimated") &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.classList.add("logo-intro");
+        sessionStorage.setItem("logoAnimated", "1");
+      }
+    } catch (error) {
+      // Storage unavailable — show the logo without the animation.
+    }
+  </script>
+
+  <!-- Google Fonts: JetBrains Mono for headings/code, Inter for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    section {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Subtle fade-in on scroll (only animation on the page) */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .fade-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .typewriter-cursor {
+        animation: none;
+      }
+    }
+
+    .nav-back {
+      color: var(--text-muted);
+    }
+
+    .nav-back:hover,
+    .nav-back:focus-visible {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ============================================================
+       Hero
+       ============================================================ */
+    .hero {
+      padding: 4rem 0 3rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero .subtitle {
+      color: var(--text-muted);
+      max-width: 44rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-facts span::before {
+      content: "▸ ";
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       Prose + lists
+       ============================================================ */
+    .prose p {
+      color: var(--text-muted);
+      max-width: 46rem;
+      margin-bottom: 1rem;
+    }
+
+    .prose strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .feature-list {
+      list-style: none;
+      max-width: 46rem;
+    }
+
+    .feature-list li {
+      color: var(--text-muted);
+      padding-left: 1.4rem;
+      position: relative;
+      margin-bottom: 0.6rem;
+    }
+
+    .feature-list li::before {
+      content: "▸";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+    }
+
+    .feature-list strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       Mobile
+       ============================================================ */
+    @media (max-width: 640px) {
+      section {
+        padding: 2.25rem 0;
+      }
+      .hero {
+        padding: 3rem 0 2.25rem;
+      }
+    }
+
+    /* Taller hit area (24px+) for the back link, same look */
+    .nav-back {
+      display: inline-block;
+      padding: 0.25rem 0;
+    }
+
+    /* ============================================================
+       Case study cover — same art as the project card
+       ============================================================ */
+    .case-cover {
+      position: relative;
+      margin-top: 2rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 16 / 5;
+      view-transition-name: pa-risc-cover;
+    }
+
+    .case-cover img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .case-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(13, 17, 23, 0.94) 0%,
+        rgba(13, 17, 23, 0.55) 28%,
+        transparent 55%
+      );
+    }
+
+    .case-cover .cover-title,
+    .case-cover .cover-note {
+      position: absolute;
+      z-index: 1;
+      font-family: var(--font-mono);
+    }
+
+    .case-cover .cover-title {
+      left: 1.1rem;
+      bottom: 0.9rem;
+      color: var(--text);
+      font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .case-cover .cover-title::before {
+      content: "> ";
+      color: var(--accent);
+    }
+
+    .case-cover .cover-note {
+      top: 0.8rem;
+      right: 0.9rem;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      background: rgba(13, 17, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.15rem 0.45rem;
+    }
+
+    .case-cover + .hero {
+      padding-top: 2.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .case-cover {
+        aspect-ratio: 16 / 9;
+        margin-top: 1.25rem;
+      }
+    }
+
+    /* Icons (Rune Icons, Apache 2.0; GitHub logo from Simple Icons) */
+    .ico {
+      flex: none;
+      width: 1em;
+      height: 1em;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-icon .ico {
+      width: 15px;
+      height: 15px;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ico-back {
+      width: 14px;
+      height: 14px;
+      transform: scaleX(-1);
+    }
+
+    .figure-caption {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ============================================================
+       Pipeline stepper
+       ============================================================ */
+    .pipe {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+    }
+
+    .pipe-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .pipe-controls .btn {
+      background: none;
+      cursor: pointer;
+    }
+
+    .pipe-controls .btn:hover:not(:disabled) {
+      background: var(--accent-dim);
+    }
+
+    .pipe-controls .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .pipe-count {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pipe-stages {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .pipe-stages li {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.7rem;
+      min-height: 5rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .pipe-stages .stage {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .pipe-stages .other {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .pipe-stages .is-forward {
+      border-color: var(--accent);
+    }
+
+    .pipe-stages .is-stall {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .pipe-stages .is-nop {
+      border-style: dashed;
+    }
+
+    .pipe-stages .state {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .pipe-text {
+      margin-top: 1.1rem;
+      max-width: 46rem;
+      min-height: 4.8em;
+    }
+
+    .pipe-signals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.4rem;
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .pipe-signals div {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .pipe-signals dt {
+      color: var(--text-muted);
+    }
+
+    .pipe-signals .on dd {
+      color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .pipe-stages {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+
+      .pipe-stages li {
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+        min-height: 0;
+        padding: 0.45rem 0.7rem;
+      }
+
+      .pipe-stages .stage {
+        flex: none;
+        width: 2rem;
+        margin: 0;
+      }
+
+      .pipe-stages .state {
+        margin: 0 0 0 auto;
+        text-align: right;
+      }
+
+      .pipe-text {
+        min-height: 8em;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <!-- ============================================================
+       Top navigation — back to the portfolio
+       ============================================================ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-name" aria-label="Jorge Burgos — home"><svg class="nav-logo" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><g fill="none" stroke="#e2e8f0" stroke-width="7"><path class="logo-stroke" pathLength="1" style="--d: 0.1s" d="M17 23.5V48Q17 57 8.5 57"/><path class="logo-stroke" pathLength="1" style="--d: 0.3s" d="M28 10V49.5"/><path class="logo-stroke" pathLength="1" style="--d: 0.5s" d="M47 36.5A9.5 9.5 0 1 1 28 36.5A9.5 9.5 0 1 1 47 36.5"/></g><circle class="logo-dot" style="--d: 0.75s" cx="17" cy="13.5" r="4" fill="#e2e8f0"/><circle class="logo-dot" style="--d: 1.05s" cx="57" cy="45.5" r="4" fill="#56b6c2"/></svg></a>
+      <a href="index.html#projects" class="nav-back"><svg class="ico ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12H19M12 19L19 12L12 5"/></svg>back to projects</a>
+    </div>
+  </nav>
+
+  <main class="wrap" id="content">
+    <!-- ============================================================
+         Hero
+         ============================================================ -->
+    <div class="case-cover" aria-hidden="true">
+      <img src="images/covers/pa-risc.svg" alt="" width="800" height="500" />
+      <span class="cover-note">IF → ID → EX → MEM → WB</span>
+      <span class="cover-title">pa-risc</span>
+    </div>
+
+    <section class="hero fade-in">
+      <p class="hero-kicker" data-typewriter>Case study</p>
+      <h1 data-typewriter>PA-RISC Pipelined Processor</h1>
+      <p class="subtitle">
+        A processor in Verilog that works on five instructions at once, and
+        knows when one of them has to wait for another.
+      </p>
+      <div class="hero-facts">
+        <span>Team project</span>
+        <span>Verilog · Icarus Verilog</span>
+        <span>5 stages · 32-bit</span>
+      </div>
+      <div class="hero-links">
+        <a class="btn btn-primary btn-icon" href="https://github.com/jorge-burgos10/pa-risc-ppu" target="_blank" rel="noopener noreferrer"><svg class="ico " viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>View on GitHub</a>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         Overview
+         ============================================================ -->
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
+      <p>
+        Each instruction goes through five stages: fetch (IF), decode (ID),
+        execute (EX), memory (MEM) and write back (WB). A new one can start
+        every cycle, so an instruction often needs a result that an earlier
+        one has not written to its register yet.
+      </p>
+      <p>
+        The <strong>hazard detection unit</strong> solves this in two ways. If
+        the result already exists somewhere in the pipeline, it
+        <strong>forwards</strong> it to ID from EX, MEM or WB. If the result is
+        still being loaded from memory, it <strong>stalls</strong> for one cycle.
+      </p>
+    </section>
+
+    <!-- ============================================================
+         Pipeline stepper
+         ============================================================ -->
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">a hazard, cycle by cycle</span></h2>
+      <div class="prose">
+        <p>
+          Two loads are followed by an <code>ADD</code> that needs both values.
+          Step through it to see the processor wait.
+        </p>
+      </div>
+      <noscript><p class="figure-caption">The stepper needs JavaScript.</p></noscript>
+      <div class="pipe" id="pipeline" hidden>
+        <div class="pipe-controls">
+          <button type="button" class="btn" data-step="-1">Previous</button>
+          <button type="button" class="btn btn-primary" data-step="1">Next cycle</button>
+          <span class="pipe-count"></span>
+        </div>
+        <ol class="pipe-stages"></ol>
+        <p class="pipe-text" aria-live="polite"></p>
+        <dl class="pipe-signals"></dl>
+      </div>
+      <p class="figure-caption">
+        Recorded from the project’s Verilog in Icarus Verilog, running
+        <code>Test_2_PA_risc.txt</code>. Dimmed instructions are the ones before
+        and after this sequence. The signals are the hazard unit’s outputs.
+      </p>
+    </section>
+
+    <!-- ============================================================
+         Design
+         ============================================================ -->
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">what is inside</span></h2>
+      <ul class="feature-list">
+        <li>
+          <strong>Instructions.</strong> Arithmetic and logic, shifts, loads and
+          stores of bytes, halfwords and words, and branches.
+        </li>
+        <li>
+          <strong>Hazard detection.</strong> Compares the registers ID reads with
+          the ones EX, MEM and WB will write, then picks a forwarding path or
+          freezes the program counter and sends a NOP to EX.
+        </li>
+        <li>
+          <strong>Test bench.</strong> Loads a binary program, prints every stage
+          on each clock cycle, and lists the memory bytes that changed.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Jorge Burgos · <a href="index.html">back to portfolio</a>
+  </footer>
+
+  <script>
+    /* ============================================================
+       Typewriter title
+       ------------------------------------------------------------
+       On the first visit of a browser session, "Case study" and the
+       project name type themselves quickly and the cursor stays on the
+       title; everything else is visible right away. Section headings
+       type as each section scrolls into view. Later visits show the
+       title already typed, with the cursor.
+       ============================================================ */
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const TYPE_TICK = 16; // ms — roughly one frame
+    const typewriterParts = new Map();
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function createCursor() {
+      const cursor = document.createElement("span");
+      cursor.className = "typewriter-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      return cursor;
+    }
+
+    // Splits every text node of `el` into a typed part (the node itself,
+    // emptied) and an invisible "rest" span that still holds the text.
+    function prepareTypewriter(el, { hide = true } = {}) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+
+      const parts = [];
+      nodes.forEach((node) => {
+        const text = node.nodeValue.replace(/\s+/g, " ");
+        if (!text.trim()) return;
+
+        const rest = document.createElement("span");
+        rest.className = "typewriter-rest";
+        rest.textContent = text;
+        rest.typedNode = node;
+        node.nodeValue = "";
+        node.after(rest);
+        parts.push({ node, rest });
+      });
+
+      typewriterParts.set(el, parts);
+      if (hide) el.classList.add("typewriter-pending");
+    }
+
+    // `speed` is ms per character; fast speeds type several characters per tick.
+    async function typeElement(el, { speed = 28, keepCursor = false, pauseAfter = 0 } = {}) {
+      const parts = typewriterParts.get(el) || [];
+      typewriterParts.delete(el);
+      el.classList.remove("typewriter-pending");
+
+      const cursor = createCursor();
+      const perTick = Math.max(1, Math.round(TYPE_TICK / speed));
+      const delay = Math.max(speed, TYPE_TICK);
+
+      for (const { node, rest } of parts) {
+        if (!rest.isConnected) continue; // already completed by finishTypewriters()
+        rest.before(cursor);
+
+        let remaining = rest.textContent;
+        while (remaining && rest.isConnected) {
+          node.nodeValue += remaining.slice(0, perTick);
+          remaining = remaining.slice(perTick);
+          rest.textContent = remaining;
+          await sleep(delay);
+        }
+        rest.remove();
+      }
+
+      if (keepCursor) {
+        el.appendChild(cursor);
+      } else {
+        cursor.remove();
+      }
+      if (pauseAfter) await sleep(pauseAfter);
+    }
+
+    // Completes every pending/running typewriter at once.
+    function finishTypewriters() {
+      document.querySelectorAll(".typewriter-rest").forEach((rest) => {
+        rest.typedNode.nodeValue += rest.textContent;
+        rest.remove();
+      });
+      document.querySelectorAll(".typewriter-pending").forEach((el) => {
+        el.classList.remove("typewriter-pending");
+      });
+      typewriterParts.clear();
+    }
+
+    function ensureTitleCursor() {
+      const title = document.querySelector(".hero h1");
+      if (title && !title.querySelector(".typewriter-cursor")) {
+        title.appendChild(createCursor());
+      }
+    }
+
+    let introSeen = false;
+    try {
+      introSeen = sessionStorage.getItem("caseStudyIntroSeen") === "1";
+      sessionStorage.setItem("caseStudyIntroSeen", "1");
+    } catch (error) {
+      // Storage unavailable (private mode, etc.) — just play the intro.
+    }
+
+    // Section headings type themselves (with a passing cursor) each time
+    // their section scrolls into view, on every visit — not only the first.
+    if (!prefersReducedMotion) {
+      document
+        .querySelectorAll("[data-typewriter-scroll]")
+        .forEach((heading) => prepareTypewriter(heading, { hide: false }));
+    }
+
+    if (prefersReducedMotion) {
+      // Plain text, no animation.
+    } else if (introSeen) {
+      ensureTitleCursor();
+    } else {
+      const kicker = document.querySelector(".hero .hero-kicker");
+      const title = document.querySelector(".hero h1");
+
+      // Prepare everything before the first paint so nothing flashes.
+      [kicker, title].forEach((el) => el && prepareTypewriter(el));
+
+      (async () => {
+        if (kicker) await typeElement(kicker, { speed: 24, pauseAfter: 120 });
+        if (title) await typeElement(title, { speed: 24, keepCursor: true });
+      })();
+    }
+
+    /* ============================================================
+       Subtle fade-in on scroll (+ typed section headings)
+       ============================================================ */
+    const fadeEls = document.querySelectorAll(".fade-in");
+    const reveal = (el) => {
+      el.classList.add("visible");
+      const heading = el.querySelector("[data-typewriter-scroll]");
+      if (heading && typewriterParts.has(heading)) {
+        // Start once the section has mostly faded in, and type slowly enough
+        // for the cursor to be seen.
+        setTimeout(() => typeElement(heading, { speed: 60 }), 350);
+      }
+    };
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              reveal(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        // threshold 0 + a small bottom margin so sections taller than the
+        // viewport (like the screenshot-heavy walkthrough) still reveal as soon
+        // as their top scrolls into view — a percentage threshold can be
+        // impossible to satisfy when the element is taller than the screen.
+        { threshold: 0, rootMargin: "0px 0px -10% 0px" }
+      );
+      fadeEls.forEach((el) => observer.observe(el));
+    } else {
+      fadeEls.forEach(reveal);
+    }
+
+    // Safety net: when the page is restored from the back/forward cache
+    // (leaving and returning), force everything visible so no section can get
+    // stuck hidden.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      finishTypewriters();
+      if (!prefersReducedMotion) ensureTitleCursor();
+      fadeEls.forEach(reveal);
+    });
+
+    /* ============================================================
+       A hello for whoever opens the developer console
+       ============================================================ */
+    console.log(
+      "%cjb.%c\n\nHi! Thanks for looking under the hood.\n" +
+        "This site is plain HTML, CSS, and JavaScript, no framework.\n" +
+        "Source: https://github.com/jorge-burgos10/jorge-burgos10.github.io\n" +
+        "Looking for a Summer 2027 internship: jorgeburgos859@gmail.com",
+      "font: 700 28px 'JetBrains Mono', monospace; color: #56b6c2;",
+      "font: 13px 'JetBrains Mono', monospace; color: inherit;"
+    );
+
+    /* ============================================================
+       Pipeline stepper
+       ------------------------------------------------------------
+       Stage contents and hazard signals recorded from the project's
+       Verilog (Test_2_PA_risc.txt, instructions at addresses 56 to 104).
+       ============================================================ */
+    (() => {
+      const box = document.getElementById("pipeline");
+      if (!box) return;
+
+      const STAGES = ["IF", "ID", "EX", "MEM", "WB"];
+      // The four instructions of the example; any other name is context.
+      const MAIN = ["ADDI r10", "LDW r12", "LDW r11", "ADD r5"];
+
+      const CYCLES = [
+        {
+          stages: ["LDW r12", "ADDI r10", "STW", "ADD", "ADDI"],
+          states: { 4: "r10 → ID" },
+          signals: ["1", "0", "11", "00"],
+          text: "ADDI r10 needs the latest r10, which an earlier instruction is only now writing. The hazard unit forwards it straight from WB.",
+        },
+        {
+          stages: ["LDW r11", "LDW r12", "ADDI r10", "STW", "ADD"],
+          states: {},
+          signals: ["1", "0", "00", "00"],
+          text: "Two loads in a row: LDW r12, then LDW r11. Neither depends on the instructions ahead, so nothing has to wait.",
+        },
+        {
+          stages: ["ADD r5", "LDW r11", "LDW r12", "ADDI r10", "STW"],
+          states: {},
+          signals: ["1", "0", "00", "00"],
+          text: "ADD r5 enters the pipeline. It will compute r5 = r11 + r12, and both values are still on their way from memory.",
+        },
+        {
+          stages: ["ADDC", "ADD r5", "LDW r11", "LDW r12", "ADDI r10"],
+          states: { 0: "held", 1: "stalled" },
+          signals: ["0", "1", "01", "10"],
+          text: "Hazard. ADD needs r11, but LDW r11 is in EX and has not read memory yet, so there is nothing to forward. The unit freezes IF and ID (LE = 0) and sends a NOP to EX (NOP = 1).",
+        },
+        {
+          stages: ["ADDC", "ADD r5", "NOP", "LDW r11", "LDW r12"],
+          states: { 3: "r11 → ID", 4: "r12 → ID" },
+          signals: ["1", "0", "10", "11"],
+          text: "One cycle later both values exist. The unit forwards r11 from MEM and r12 from WB, and ADD can continue. The NOP fills the gap.",
+        },
+        {
+          stages: ["COMBF", "ADDC", "ADD r5", "NOP", "LDW r11"],
+          states: {},
+          signals: ["1", "0", "00", "00"],
+          text: "The ALU adds the two forwarded values, 0xA0000000 + 0xC0000000, and keeps the low 32 bits: 0x60000000.",
+        },
+        {
+          stages: ["STH", "COMBF", "ADDC", "ADD r5", "NOP"],
+          states: {},
+          signals: ["1", "0", "00", "00"],
+          text: "ADD passes through MEM without touching memory. The NOP reaches WB and writes nothing.",
+        },
+        {
+          stages: ["NOP", "STH", "COMBF", "ADDC", "ADD r5"],
+          states: {},
+          signals: ["1", "0", "00", "10"],
+          text: "ADD writes 0x60000000 to r5. The load cost one extra cycle, and the result is right.",
+        },
+      ];
+
+      const list = box.querySelector(".pipe-stages");
+      const text = box.querySelector(".pipe-text");
+      const count = box.querySelector(".pipe-count");
+      const signals = box.querySelector(".pipe-signals");
+      const [previous, next] = box.querySelectorAll("[data-step]");
+      let current = 0;
+
+      const span = (className, content) => {
+        const el = document.createElement("span");
+        el.className = className;
+        el.textContent = content;
+        return el;
+      };
+
+      const render = () => {
+        const cycle = CYCLES[current];
+        list.replaceChildren(
+          ...STAGES.map((stage, i) => {
+            const name = cycle.stages[i];
+            const state = cycle.states[i];
+            const item = document.createElement("li");
+            item.append(span("stage", stage), span(MAIN.includes(name) ? "instr" : "other", name));
+            if (state) {
+              item.append(span("state", state));
+              item.classList.add(state.includes("→") ? "is-forward" : "is-stall");
+            }
+            if (name === "NOP") item.classList.add("is-nop");
+            return item;
+          })
+        );
+        signals.replaceChildren(
+          ...["LE", "NOP", "A_S", "B_S"].map((name, i) => {
+            const row = document.createElement("div");
+            const term = document.createElement("dt");
+            const value = document.createElement("dd");
+            term.textContent = name;
+            value.textContent = cycle.signals[i];
+            // Highlight the values that differ from normal flow.
+            row.classList.toggle("on", cycle.signals[i] !== ["1", "0", "00", "00"][i]);
+            row.append(term, value);
+            return row;
+          })
+        );
+        text.textContent = cycle.text;
+        count.textContent = `cycle ${current + 1} of ${CYCLES.length}`;
+        previous.disabled = current === 0;
+        next.textContent = current === CYCLES.length - 1 ? "Start again" : "Next cycle";
+      };
+
+      previous.addEventListener("click", () => {
+        current = Math.max(0, current - 1);
+        render();
+      });
+      next.addEventListener("click", () => {
+        current = (current + 1) % CYCLES.length;
+        render();
+      });
+
+      render();
+      box.hidden = false;
+    })();
+
+    /* ============================================================
+       Logo replay
+       ------------------------------------------------------------
+       Clicking the logo replays a short version of the drawing. A
+       replay always finishes before the next one can start. Off for
+       reduced motion.
+       ============================================================ */
+    (() => {
+      const logo = document.querySelector(".nav-logo");
+      const link = logo && logo.closest("a");
+      if (!logo || !link) return;
+
+      const root = document.documentElement;
+      // Once the first-visit drawing has finished, drop its class so it can
+      // never restart when the replay class comes and goes.
+      if (root.classList.contains("logo-intro")) {
+        setTimeout(() => root.classList.remove("logo-intro"), 1600);
+      }
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let running = false;
+
+      const replay = () => {
+        if (running || reducedMotion.matches || root.classList.contains("logo-intro")) return;
+        running = true;
+        logo.classList.add("logo-replay");
+        setTimeout(() => {
+          logo.classList.remove("logo-replay");
+          running = false;
+        }, 800);
+      };
+
+      // Clicking the logo (mouse, touch, or Enter on the keyboard) replays it.
+      link.addEventListener("click", replay);
+    })();
+  </script>
+</body>
+</html>
