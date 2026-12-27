@@ -57,13 +57,11 @@
     /* Subtle fade-in on scroll (only animation on the page) */
     .fade-in {
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.4s ease;
     }
 
     .fade-in.visible {
       opacity: 1;
-      transform: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -72,7 +70,6 @@
       }
       .fade-in {
         opacity: 1;
-        transform: none;
         transition: none;
       }
       .typewriter-cursor {
@@ -105,7 +102,7 @@
 
     .hero .subtitle {
       color: var(--text-muted);
-      max-width: 44rem;
+      max-width: 38rem;
       margin-bottom: 1.5rem;
     }
 
@@ -119,7 +116,7 @@
        ============================================================ */
     .prose p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 38rem;
       margin-bottom: 1rem;
     }
 
@@ -130,7 +127,7 @@
 
     .feature-list {
       list-style: none;
-      max-width: 46rem;
+      max-width: 38rem;
     }
 
     .feature-list li {
@@ -225,14 +222,9 @@
       margin-bottom: 0.5rem;
     }
 
-    .shot h3 .step {
-      color: var(--accent);
-      margin-right: 0.4rem;
-    }
-
     .shot p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 35rem;
       margin-bottom: 1rem;
       font-size: 0.92rem;
     }
@@ -349,13 +341,6 @@
       padding: 0.25rem 0;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .visible .stagger-item {
-        animation: stagger-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        animation-delay: calc(0.12s + var(--i, 0) * 0.07s);
-      }
-    }
-
     .stack-group {
       transition: background 0.2s ease;
     }
@@ -430,7 +415,7 @@
       top: 0.8rem;
       right: 0.9rem;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       background: rgba(13, 17, 23, 0.7);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -575,6 +560,7 @@
 
     .shot .trace-note {
       font-size: 0.8rem;
+      max-width: 31rem;
       margin: 0.9rem 0 0;
     }
 
@@ -648,7 +634,7 @@
          Overview
          ============================================================ -->
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">overview</span></h2>
       <p>
         The Car Tracking System is a production-style backend for managing a
         vehicle fleet. A <strong>28-endpoint RESTful API</strong> built with
@@ -671,7 +657,7 @@
          Tech stack
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">tech stack</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">tech stack</span></h2>
       <div class="stack-grid">
         <div class="stack-group">
           <h3>etl</h3>
@@ -729,10 +715,10 @@
          with the expected filename is shown automatically.
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">how it works</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">how it works</span></h2>
 
       <div class="shot">
-        <h3><span class="step">01.</span>The interface</h3>
+        <h3>The interface</h3>
         <p>
           After logging in, users land on the home dashboard: a sidebar to
           navigate between sections, live counts of vehicles, parking areas, road
@@ -744,7 +730,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">02.</span>Live fleet map</h3>
+        <h3>Live fleet map</h3>
         <p>
           The Vehicle Pings view renders every vehicle’s latest GPS ping on an
           interactive Folium map, served as GeoJSON from the API. Users can pan,
@@ -756,7 +742,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">03.</span>Breadcrumb route</h3>
+        <h3>Breadcrumb route</h3>
         <p>
           Selecting a vehicle and a time range reconstructs its breadcrumb route:
           the path built from its location pings, drawn as a PostGIS LineString
@@ -768,7 +754,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">04.</span>Road segments</h3>
+        <h3>Road segments</h3>
         <p>
           Over 4,000 road segments are displayed on the map, color-coded by speed
           limit, and listed in a paginated data table fed by the
@@ -780,7 +766,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">05.</span>CRUD management</h3>
+        <h3>CRUD management</h3>
         <p>
           Each entity has full create / update / delete forms wired to the REST
           API, with validation throughout. Here, a new road segment is added from
@@ -792,7 +778,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">06.</span>Statistics &amp; charts</h3>
+        <h3>Statistics &amp; charts</h3>
         <p>
           The dashboard visualizes fleet activity, such as location pings per day
           over a selected range, using Plotly charts backed by aggregate queries
@@ -804,7 +790,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">07.</span>AI Assistant</h3>
+        <h3>AI Assistant</h3>
         <p>
           An in-app chat answers natural-language questions about the fleet
           (vehicles, trips, pings, parking, statistics). It uses Google's
@@ -828,7 +814,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">08.</span>Interactive API docs</h3>
+        <h3>Interactive API docs</h3>
         <p>
           The FastAPI backend auto-generates Swagger/OpenAPI documentation at
           <code>/docs</code>, where all 28 endpoints can be explored and tested
@@ -844,7 +830,7 @@
          My role
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">my role</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">my role</span></h2>
       <ul class="feature-list">
         <li>
           <strong>ETL orchestration and validation.</strong> Built the pipeline
@@ -1060,12 +1046,6 @@
     /* ============================================================
        Subtle fade-in on scroll (+ typed section headings)
        ============================================================ */
-    // Tech-stack groups enter one after another when their section appears.
-    document.querySelectorAll(".stack-group").forEach((group, index) => {
-      group.classList.add("stagger-item");
-      group.style.setProperty("--i", index);
-    });
-
     const fadeEls = document.querySelectorAll(".fade-in");
     const reveal = (el) => {
       el.classList.add("visible");

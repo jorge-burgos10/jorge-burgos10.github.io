@@ -57,13 +57,11 @@
     /* Subtle fade-in on scroll (only animation on the page) */
     .fade-in {
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.4s ease;
     }
 
     .fade-in.visible {
       opacity: 1;
-      transform: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -72,7 +70,6 @@
       }
       .fade-in {
         opacity: 1;
-        transform: none;
         transition: none;
       }
       .typewriter-cursor {
@@ -105,7 +102,7 @@
 
     .hero .subtitle {
       color: var(--text-muted);
-      max-width: 44rem;
+      max-width: 38rem;
       margin-bottom: 1.5rem;
     }
 
@@ -119,7 +116,7 @@
        ============================================================ */
     .prose p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 38rem;
       margin-bottom: 1rem;
     }
 
@@ -130,7 +127,7 @@
 
     .feature-list {
       list-style: none;
-      max-width: 46rem;
+      max-width: 38rem;
     }
 
     .feature-list li {
@@ -228,7 +225,7 @@
       top: 0.8rem;
       right: 0.9rem;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       background: rgba(13, 17, 23, 0.7);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -419,7 +416,7 @@
 
     .pipe-stages .other {
       color: var(--text-muted);
-      opacity: 0.75;
+      opacity: 0.85;
     }
 
     .pipe-stages .is-forward {
@@ -554,7 +551,7 @@
          Overview
          ============================================================ -->
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">overview</span></h2>
       <p>
         A university team project: design a pipelined processor that runs a
         subset of <strong>PA-RISC</strong>, Hewlett-Packard’s RISC
@@ -579,7 +576,7 @@
          Pipeline stepper
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">a hazard, cycle by cycle</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">a hazard, cycle by cycle</span></h2>
       <div class="prose">
         <p>
           Two loads are followed by an <code>ADD</code> that needs both values.
@@ -610,7 +607,7 @@
          Block diagram
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">the full design</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">the full design</span></h2>
       <a class="diagram" href="images/pa-risc/ppu-diagram.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open the block diagram as a PDF">
         <img src="images/pa-risc/ppu-diagram.webp" width="2200" height="1446" alt="Block diagram of the processor: program counter, instruction memory, register file, ALU and data memory, separated by the IF/ID, ID/EX, EX/MEM and MEM/WB registers, with the control unit and the data hazard detection unit below" loading="lazy" />
       </a>
@@ -624,7 +621,7 @@
          My role
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">my role</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">my role</span></h2>
       <ul class="feature-list">
         <li>
           <strong>Hazard detection and forwarding.</strong> Implemented the unit

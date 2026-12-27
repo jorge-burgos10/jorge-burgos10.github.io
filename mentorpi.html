@@ -57,13 +57,11 @@
     /* Subtle fade-in on scroll (only animation on the page) */
     .fade-in {
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.4s ease;
     }
 
     .fade-in.visible {
       opacity: 1;
-      transform: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -72,7 +70,6 @@
       }
       .fade-in {
         opacity: 1;
-        transform: none;
         transition: none;
       }
       .typewriter-cursor {
@@ -105,7 +102,7 @@
 
     .hero .subtitle {
       color: var(--text-muted);
-      max-width: 44rem;
+      max-width: 38rem;
       margin-bottom: 1.5rem;
     }
 
@@ -119,7 +116,7 @@
        ============================================================ */
     .prose p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 38rem;
       margin-bottom: 1rem;
     }
 
@@ -130,7 +127,7 @@
 
     .feature-list {
       list-style: none;
-      max-width: 46rem;
+      max-width: 38rem;
     }
 
     .feature-list li {
@@ -225,14 +222,9 @@
       margin-bottom: 0.5rem;
     }
 
-    .shot h3 .step {
-      color: var(--accent);
-      margin-right: 0.4rem;
-    }
-
     .shot p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 35rem;
       margin-bottom: 1rem;
       font-size: 0.92rem;
     }
@@ -349,13 +341,6 @@
       padding: 0.25rem 0;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .visible .stagger-item {
-        animation: stagger-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        animation-delay: calc(0.12s + var(--i, 0) * 0.07s);
-      }
-    }
-
     .stack-group {
       transition: background 0.2s ease;
     }
@@ -432,7 +417,7 @@
       top: 0.8rem;
       right: 0.9rem;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       background: rgba(13, 17, 23, 0.7);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -656,7 +641,7 @@
          Overview
          ============================================================ -->
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">overview</span></h2>
       <p>
         The final project of the mobile robotics course: configure
         <strong>Nav2</strong> so the MentorPi A1 can localize on a known track
@@ -680,7 +665,7 @@
          Tech stack
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">tech stack</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">tech stack</span></h2>
       <div class="stack-grid">
         <div class="stack-group">
           <h3>robotics</h3>
@@ -724,10 +709,10 @@
          How it works
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">how it works</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">how it works</span></h2>
 
       <div class="shot">
-        <h3><span class="step">01.</span>The track</h3>
+        <h3>The track</h3>
         <p>
           A 4.00 × 2.50 m track with 0.40 m walls, one chamfered corner and a
           divider wall in the middle. The same track exists as a Gazebo world
@@ -739,7 +724,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">02.</span>Starting pose and planning</h3>
+        <h3>Starting pose and planning</h3>
         <p>
           At launch, a small node waits until the LiDAR is publishing and AMCL
           is listening, then publishes the robot’s known starting pose, so
@@ -753,7 +738,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">03.</span>Following the path</h3>
+        <h3>Following the path</h3>
         <p>
           A Regulated Pure Pursuit controller follows the path and slows down
           near obstacles. The robot has car-like steering, so it can’t turn in
@@ -766,7 +751,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">04.</span>The hybrid planner</h3>
+        <h3>The hybrid planner</h3>
         <p>
           The default planners work on a 2D grid and don’t know that the robot
           turns like a car. The hybrid mode plans with the robot’s real motion
@@ -800,7 +785,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">05.</span>Comparing planners and parameters</h3>
+        <h3>Comparing planners and parameters</h3>
         <p>
           Four settings were compared from the same start and goal; the goal
           requires passing through the divider’s opening. These numbers come
@@ -841,7 +826,7 @@
          My role
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">my role</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">my role</span></h2>
       <ul class="feature-list">
         <li>
           <strong>Hybrid planner.</strong> Designed the <code>hybrid</code>
@@ -1038,12 +1023,6 @@
     /* ============================================================
        Subtle fade-in on scroll (+ typed section headings)
        ============================================================ */
-    // Tech-stack groups enter one after another when their section appears.
-    document.querySelectorAll(".stack-group").forEach((group, index) => {
-      group.classList.add("stagger-item");
-      group.style.setProperty("--i", index);
-    });
-
     const fadeEls = document.querySelectorAll(".fade-in");
     const reveal = (el) => {
       el.classList.add("visible");

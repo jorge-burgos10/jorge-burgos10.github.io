@@ -57,13 +57,11 @@
     /* Subtle fade-in on scroll (only animation on the page) */
     .fade-in {
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.4s ease;
     }
 
     .fade-in.visible {
       opacity: 1;
-      transform: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -72,7 +70,6 @@
       }
       .fade-in {
         opacity: 1;
-        transform: none;
         transition: none;
       }
       .typewriter-cursor {
@@ -105,7 +102,7 @@
 
     .hero .subtitle {
       color: var(--text-muted);
-      max-width: 44rem;
+      max-width: 38rem;
       margin-bottom: 1.5rem;
     }
 
@@ -119,7 +116,7 @@
        ============================================================ */
     .prose p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 38rem;
       margin-bottom: 1rem;
     }
 
@@ -130,7 +127,7 @@
 
     .feature-list {
       list-style: none;
-      max-width: 46rem;
+      max-width: 38rem;
     }
 
     .feature-list li {
@@ -228,7 +225,7 @@
       top: 0.8rem;
       right: 0.9rem;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       background: rgba(13, 17, 23, 0.7);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -474,7 +471,7 @@
          Overview
          ============================================================ -->
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">overview</span></h2>
       <p>
         Some students have an electric vehicle that sits unused for hours.
         Others need one for a short while. This program connects them through
@@ -492,7 +489,7 @@
          Reservation stepper
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">one reservation, step by step</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">one reservation, step by step</span></h2>
       <div class="prose">
         <p>
           Ana lists two vehicles at the Stefani station and Luis tries to
@@ -521,7 +518,7 @@
          Rules and data structures
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">rules and data structures</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">rules and data structures</span></h2>
       <ul class="feature-list">
         <li>
           <strong>Reservations.</strong> Between 7:00 AM and 6:00 PM, for up to
@@ -556,7 +553,7 @@
          My role
          ============================================================ -->
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">my role</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">my role</span></h2>
       <p>
         I designed and built the system with one teammate. We worked together on
         every module instead of splitting the tasks: users, vehicles, stations,

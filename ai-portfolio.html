@@ -57,13 +57,11 @@
     /* Subtle fade-in on scroll (only animation on the page) */
     .fade-in {
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.4s ease;
     }
 
     .fade-in.visible {
       opacity: 1;
-      transform: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -72,7 +70,6 @@
       }
       .fade-in {
         opacity: 1;
-        transform: none;
         transition: none;
       }
       .typewriter-cursor {
@@ -105,7 +102,7 @@
 
     .hero .subtitle {
       color: var(--text-muted);
-      max-width: 44rem;
+      max-width: 38rem;
       margin-bottom: 1.5rem;
     }
 
@@ -119,7 +116,7 @@
        ============================================================ */
     .prose p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 38rem;
       margin-bottom: 1rem;
     }
 
@@ -130,7 +127,7 @@
 
     .feature-list {
       list-style: none;
-      max-width: 46rem;
+      max-width: 38rem;
     }
 
     .feature-list li {
@@ -168,14 +165,9 @@
       margin-bottom: 0.5rem;
     }
 
-    .shot h3 .step {
-      color: var(--accent);
-      margin-right: 0.4rem;
-    }
-
     .shot p {
       color: var(--text-muted);
-      max-width: 46rem;
+      max-width: 35rem;
       margin-bottom: 1rem;
       font-size: 0.92rem;
     }
@@ -267,7 +259,7 @@
     .section-intro {
       color: var(--text-muted);
       font-size: 0.9rem;
-      max-width: 46rem;
+      max-width: 35rem;
       margin-top: 1.2rem;
     }
 
@@ -276,7 +268,7 @@
     }
 
     .refs {
-      max-width: 46rem;
+      max-width: 35rem;
       padding-left: 2.2rem;
       color: var(--text-muted);
       font-size: 0.85rem;
@@ -334,7 +326,7 @@
     </section>
 
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">about me</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">about me</span></h2>
       <p>
         I am a Computer Engineering student at UPR Mayagüez (software and data track),
         expected to graduate in December 2027.
@@ -345,7 +337,7 @@
     </section>
 
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">learning journey</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">learning journey</span></h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>When</th><th>Topic</th><th>Turning point</th></tr></thead>
@@ -368,11 +360,11 @@
     </section>
 
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">selected projects</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">selected projects</span></h2>
       <p class="section-intro">Team projects (Team C). Each one states my own contribution.</p>
 
       <div class="shot">
-        <h3><span class="step">01.</span>Monte Carlo agent for Brisca</h3>
+        <h3>Monte Carlo agent for Brisca</h3>
         <p><strong>Problem.</strong> Build an agent for two-player Brisca, a card game with chance (a shuffled deck) and hidden information (the opponent's hand and the deck order). Standard minimax assumes the full state is visible, so it does not apply directly.</p>
         <p><strong>Need, users and constraints.</strong> The agent had to play complete games against a human player and against automated opponents, including in the class demonstration. That set the requirements: legal moves only; decisions based only on what a player can see (the engine hides the opponent's hand and the deck from each agent); a decision fast enough for interactive play; no training data, since none existed; and an algorithm simple enough to explain in the demonstration.</p>
         <p><strong>Trade-off: cost vs. quality.</strong> The cost of a decision grows with the number of sampled deals N (N deals × legal cards × one rollout). In separate robustness tests of 200 games per opponent, with N = 10 the agent did not clearly beat the heuristic agents (53.0% and 56.5%, both intervals including 50%); with N = 20 it did (65.5% and 65.0%). The main evaluation in the table below used N = 20 over 500 games per opponent. A decision took 12.6 ms on average (maximum 101.7 ms). Larger values of N were not tested because of computing time.</p>
@@ -392,7 +384,7 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">02.</span>Local search on the 8-puzzle and 8-queens</h3>
+        <h3>Local search on the 8-puzzle and 8-queens</h3>
         <p><strong>Problem.</strong> Compare steepest-ascent, first-choice and random-restart hill climbing and simulated annealing on two classic problems.</p>
         <p><strong>My contribution.</strong> The experiment notebook: problem formulations, cost counters, instance generation, experiment loop, tables and figures.</p>
         <p><strong>Key decisions.</strong> The algorithms came unchanged from the AIMA Python library at a fixed version. The 8-puzzle sample was stratified by optimal depth (2,453 instances), with exact depths computed by breadth-first search over all 181,440 reachable states, because a uniform sample contains almost no shallow puzzles.</p>
@@ -411,13 +403,13 @@
       </div>
 
       <div class="shot">
-        <h3><span class="step">03.</span>Path finding among polygonal obstacles</h3>
+        <h3>Path finding among polygonal obstacles</h3>
         <p><strong>My contribution.</strong> Implementation of the search problem and the comparison of algorithms.</p>
         <p>States are the start, the goal and the polygon vertices; actions are straight-line moves to every visible vertex, so the state space is a visibility graph. The visibility test was checked before use (edges visible, diagonals not, visibility symmetric). Across the textbook scene and random scenes with 5 to 30 obstacles, uniform-cost search and A* always found the shortest path, but A* expanded far fewer nodes; breadth-first search finds the path with the fewest segments, not the shortest distance. The hardest part was the formulation, not the search: choosing the vertices as the only states is what makes the problem finite, and testing the visibility function first saved time later.</p>
       </div>
 
       <div class="shot">
-        <h3><span class="step">04.</span>A logic puzzle as a constraint satisfaction problem</h3>
+        <h3>A logic puzzle as a constraint satisfaction problem</h3>
         <p><strong>My contribution.</strong> The formulation, the code and the video presentation.</p>
         <p>25 variables, one per attribute value, each with domain houses 1–5. Two clues reduce domains; the others become binary constraints (same house, next to, immediately right of), plus all-different within each category. Solved with backtracking search from the AIMA library. With houses as the variables, "next to" clues become constraints between many variables at once; with one variable per attribute they are simple binary constraints, which is why I chose that representation.</p>
       </div>
@@ -426,7 +418,7 @@
     </section>
 
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">critical thinking</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">critical thinking</span></h2>
       <p><strong>Essay: Is generative AI a new technological revolution?</strong> GenAI resembles the first computer in that a few institutions control it, but differs in being public almost from the start. I separated usage evidence (for example, 53% adoption in three years [1]) from evidence about learning, addressed the strongest objection, and refined my position instead of dismissing it. My sources included the Stanford AI Index 2026 summary [1] and Roser on long-run technological change [2].</p>
       <p><strong>Debate: Is AI real intelligence?</strong> I was one of two speakers for "intelligence is not exclusively biological" and presented the conceptual arguments: that intelligence can be judged by what a system does (Turing; Legg and Hutter [3]), that it already exists in differently organized brains (crows and apes), that the same ability may be realized in different physical structures (multiple realizability), and that intelligence and consciousness are different questions. About 20 sources were checked one by one (Turing, Searle, Chollet, AlphaFold, AlphaGeometry, comparative cognition, and critiques by Bender and Koller and by Mitchell and Krakauer), and we prepared a steelman of the opposing side. The opposing side made me separate performance from understanding: a system can solve a task well without the grounding or flexibility that we associate with human intelligence, and benchmarks do not settle that question.</p>
       <p><strong>What the literature taught me.</strong></p>
@@ -448,7 +440,7 @@
     </section>
 
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">05</span> <span class="label">learning with gen ai</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">learning with gen ai</span></h2>
       <p>At the start of the semester I used Gen AI mainly to get answers and code. By the end I used it to argue against my own ideas, to check sources one by one, and I checked its output against tests, data and outside reviews before keeping it.</p>
       <ul class="feature-list">
         <li><strong>Essay.</strong> Claude suggested that users cannot verify where AI answers come from. I objected and tested it with another AI: it gave figures without sources and, when asked, cited real sources that did not match ("more than 2,400 dead" at Pearl Harbor vs. "3,435 casualties", which includes wounded). The essay kept the nuanced version.</li>
@@ -461,7 +453,7 @@
     </section>
 
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">06</span> <span class="label">lessons learned</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">lessons learned</span></h2>
       <p><strong>A failed approach.</strong> The Brisca agent with random rollouts planned against a careless opponent that did not exist. Now, before writing code, I ask what model of the environment and of the other players the agent is assuming.</p>
       <p><strong>A correction.</strong> Several numbers and claims had to be corrected before submission: outputs that no longer matched a report, error bars below zero, preliminary results, and overclaims. My habit now is to regenerate every table and figure from the final run and to check that each number in the report appears in the notebook.</p>
       <p><strong>Responding to feedback.</strong> In the Brisca project our evaluation ran so many games that the notebook took a very long time to finish. A teammate suggested reducing the number of games so the tests could be run easily, and I did. I learned to budget computing time when designing an experiment, and to report the sample size with a confidence interval instead of running as many games as possible.</p>
@@ -469,12 +461,12 @@
     </section>
 
     <section class="prose fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">07</span> <span class="label">outlook</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">outlook</span></h2>
       <p>I want to explore AI for autonomous robots and data systems, where agents act with incomplete information. Goal 1: implement Information Set MCTS for Brisca by summer 2027 and compare its win rate with my current agent over 500 games. Goal 2: apply search and planning in my robotics work (navigation with ROS 2), measuring path success in tests.</p>
     </section>
 
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">08</span> <span class="label">abet self-assessment</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="label">abet self-assessment</span></h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Outcome</th><th>Artifacts</th><th>Evidence</th><th>Reflection</th></tr></thead>

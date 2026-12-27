@@ -63,19 +63,13 @@ a:focus-visible {
   padding: 0 1.5rem;
 }
 
-/* Numbered section headings, e.g. "01 // projects" */
+/* Section headings */
 .section-title {
   font-size: 1.2rem;
   margin-bottom: 1.5rem;
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
-}
-
-.section-title .num {
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 400;
 }
 
 /* Typewriter intro — the whole hero types itself on the first visit */
@@ -302,7 +296,7 @@ html.logo-intro .logo-dot {
 }
 
 /* ============================================================
-   Polish — text wrapping, staggered entrances, hover elevation
+   Polish — text wrapping
    ============================================================ */
 /* No lone last words in headings; nicer paragraph rag */
 h1, h2, h3 {
@@ -311,16 +305,6 @@ h1, h2, h3 {
 
 p, li {
   text-wrap: pretty;
-}
-
-/* Items inside a section enter one after another the first time it
-   appears. "backwards" fill only holds the hidden start state during
-   the delay, so hover transforms keep working afterwards. */
-@keyframes stagger-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
 }
 
 /* ============================================================

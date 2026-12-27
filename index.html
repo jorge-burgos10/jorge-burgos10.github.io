@@ -206,7 +206,7 @@
 
     .project-status {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       color: var(--accent);
       background: var(--accent-dim);
       padding: 0.15rem 0.55rem;
@@ -545,7 +545,7 @@
       top: 0.8rem;
       right: 0.9rem;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       background: rgba(13, 17, 23, 0.7);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -782,7 +782,7 @@
       top: 0.8rem;
       left: 0.9rem;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       background: rgba(13, 17, 23, 0.7);
       border: 1px solid var(--border);
@@ -2069,7 +2069,7 @@
 
     /* ============================================================
        Scroll reveal + active nav link
-       (started only once the intro is done)
+       (started once the intro is done or the visitor scrolls)
        ============================================================ */
     const revealEls = document.querySelectorAll(".reveal");
     let scrollEffectsStarted = false;
@@ -2384,6 +2384,9 @@
           { speed: 12, pauseAfter: 60 },
         ]),
       ].filter(([el]) => el);
+
+      // Someone who scrolls during the intro sees the sections right away.
+      window.addEventListener("scroll", startScrollEffects, { once: true, passive: true });
 
       // Prepare everything first so no text shows before its turn.
       steps.forEach(([el]) => prepareTypewriter(el));
