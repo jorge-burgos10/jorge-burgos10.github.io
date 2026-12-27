@@ -533,6 +533,79 @@
       font-size: 0.8rem;
       margin-top: 0.5rem;
     }
+
+    /* ============================================================
+       Isometric track with the robot driving
+       ============================================================ */
+    .drive {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+    }
+
+    .drive-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .drive-controls .btn {
+      background: none;
+      cursor: pointer;
+    }
+
+    .drive-controls .btn:hover,
+    .drive-controls [aria-pressed="true"] {
+      background: var(--accent-dim);
+    }
+
+    .drive-controls [aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .drive-controls [data-play] {
+      margin-left: auto;
+      min-width: 6rem;
+      text-align: center;
+    }
+
+    .drive-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: var(--font-mono);
+    }
+
+    .drive .drive-text {
+      margin: 0.8rem 0 0;
+      min-height: 5em;
+    }
+
+    .shot .drive-caption {
+      font-size: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    @media (max-width: 640px) {
+      .drive {
+        padding: 1rem;
+      }
+
+      .drive-controls [data-play] {
+        margin-left: 0;
+      }
+
+      .drive-svg text {
+        display: none;
+      }
+
+      .drive .drive-text {
+        min-height: 10em;
+      }
+    }
   </style>
 </head>
 
@@ -703,6 +776,23 @@
           facing a wall, it switches to a <strong>Reeds–Shepp</strong> search
           that can include reverse segments. A custom behavior tree decides
           which planner to use and backs the robot out when it gets blocked.
+        </p>
+        <div class="drive" id="drive" hidden>
+          <div class="drive-controls">
+            <button type="button" class="btn" data-scene="grid">Grid planner</button>
+            <button type="button" class="btn" data-scene="forward">Hybrid</button>
+            <button type="button" class="btn" data-scene="wall">Hybrid, facing a wall</button>
+            <button type="button" class="btn btn-primary" data-play>Play</button>
+          </div>
+          <svg class="drive-svg" viewBox="0 0 790 530" aria-hidden="true" focusable="false"></svg>
+          <p class="drive-text" aria-live="polite"></p>
+        </div>
+        <p class="figure-caption drive-caption">
+          Drawn from the project’s track map, at about four times the real speed. The
+          grid run was recorded in Gazebo (run A below). The two hybrid paths
+          were computed for this page with the same map, turning radius and
+          type of search; they are not recordings. The dots mark where the
+          LiDAR would hit a wall, and the front walls are cut low.
         </p>
         <figure class="figure">
           <img src="images/mentorpi/gazebo-robot.webp" width="1183" height="750" alt="Close-up of the MentorPi A1 in Gazebo near the divider wall" loading="lazy" />
@@ -1043,6 +1133,340 @@
         });
       });
     }
+
+    /* ============================================================
+       Isometric track with the robot driving
+       ------------------------------------------------------------
+       Positions are in meters, in the coordinates of the project's
+       map. Each pose is [x, y, heading, direction]; direction is -1
+       where the robot reverses.
+       ============================================================ */
+    (() => {
+      const box = document.getElementById("drive");
+      if (!box) return;
+
+      // Run A in Gazebo: planned path, and the path the robot drove.
+      const GRID_PLAN = [
+        [0.1, 0.6], [0.66, -0.55], [0.68, -0.62], [0.74, -0.72], [0.8, -0.79], [0.87, -0.83],
+        [1, -0.845], [1.12, -0.84], [1.25, -0.81], [1.4, -0.79], [2.5, -0.785], [2.6, -0.75],
+      ];
+      const GRID_DRIVEN = [
+        [0.1, 0.6], [0.105, 0.52], [0.115, 0.44], [0.13, 0.36], [0.15, 0.28], [0.176, 0.222], [0.221, 0.15],
+        [0.268, 0.078], [0.311, 0.006], [0.356, -0.066], [0.4, -0.14], [0.45, -0.23], [0.5, -0.325],
+        [0.557, -0.426], [0.633, -0.561], [0.705, -0.676], [0.778, -0.762], [0.85, -0.814], [0.922, -0.849],
+        [1.01, -0.857], [1.102, -0.847], [1.174, -0.829], [1.25, -0.804], [1.319, -0.78], [1.391, -0.759],
+        [1.463, -0.739], [1.535, -0.732], [1.643, -0.725], [1.751, -0.729], [1.86, -0.73], [1.968, -0.737],
+        [2.076, -0.741], [2.184, -0.741], [2.292, -0.739], [2.4, -0.735], [2.486, -0.729],
+      ];
+      const FORWARD = [
+        [0.1,0.6,-1.57,0], [0.1,0.529,-1.57,1], [0.1,0.459,-1.57,1], [0.109,0.389,-1.31,1],
+        [0.136,0.324,-1.05,1], [0.172,0.262,-1.05,1], [0.207,0.201,-1.05,1], [0.242,0.14,-1.05,1],
+        [0.278,0.079,-1.05,1], [0.313,0.017,-1.05,1], [0.348,-0.044,-1.05,1],
+        [0.384,-0.105,-1.05,1], [0.419,-0.166,-1.05,1], [0.454,-0.227,-1.05,1],
+        [0.49,-0.289,-1.05,1], [0.525,-0.35,-1.05,1], [0.56,-0.411,-1.05,1], [0.596,-0.472,-1.05,1],
+        [0.631,-0.534,-1.05,1], [0.667,-0.595,-1.05,1], [0.702,-0.656,-1.05,1],
+        [0.737,-0.717,-1.05,1], [0.78,-0.773,-0.79,1], [0.836,-0.816,-0.52,1],
+        [0.901,-0.843,-0.26,1], [0.971,-0.852,0.0,1], [1.042,-0.852,0.0,1], [1.113,-0.852,0.0,1],
+        [1.183,-0.852,0.0,1], [1.254,-0.852,0.0,1], [1.325,-0.852,0.0,1], [1.395,-0.852,0.0,1],
+        [1.466,-0.852,0.0,1], [1.537,-0.852,0.0,1], [1.607,-0.852,0.0,1], [1.678,-0.852,0.0,1],
+        [1.749,-0.852,0.0,1], [1.82,-0.852,0.0,1], [1.89,-0.852,0.0,1], [1.961,-0.852,0.0,1],
+        [2.032,-0.852,0.0,1], [2.102,-0.852,0.0,1], [2.172,-0.843,0.26,1], [2.241,-0.824,0.26,1],
+        [2.309,-0.806,0.26,1], [2.377,-0.788,0.26,1], [2.445,-0.769,0.26,1], [2.514,-0.751,0.26,1],
+        [2.584,-0.742,0.0,1]
+      ];
+      const WALL = [
+        [0.74,0.45,0.0,0], [0.669,0.45,0.0,-1], [0.599,0.459,-0.26,-1], [0.534,0.486,-0.52,-1],
+        [0.59,0.443,-0.79,1], [0.633,0.387,-1.05,1], [0.66,0.322,-1.31,1], [0.669,0.252,-1.57,1],
+        [0.669,0.182,-1.57,1], [0.669,0.111,-1.57,1], [0.669,0.04,-1.57,1], [0.669,-0.031,-1.57,1],
+        [0.669,-0.101,-1.57,1], [0.669,-0.172,-1.57,1], [0.669,-0.243,-1.57,1],
+        [0.669,-0.313,-1.57,1], [0.669,-0.384,-1.57,1], [0.669,-0.455,-1.57,1],
+        [0.669,-0.525,-1.57,1], [0.678,-0.595,-1.31,1], [0.705,-0.661,-1.05,1],
+        [0.748,-0.716,-0.79,1], [0.804,-0.759,-0.52,1], [0.865,-0.795,-0.52,1],
+        [0.926,-0.83,-0.52,1], [0.992,-0.857,-0.26,1], [1.062,-0.866,-0.0,1], [1.131,-0.857,0.26,1],
+        [1.2,-0.839,0.26,1], [1.268,-0.82,0.26,1], [1.336,-0.802,0.26,1], [1.405,-0.784,0.26,1],
+        [1.473,-0.766,0.26,1], [1.541,-0.747,0.26,1], [1.611,-0.738,-0.0,1], [1.682,-0.738,-0.0,1],
+        [1.752,-0.738,-0.0,1], [1.823,-0.738,-0.0,1], [1.894,-0.738,-0.0,1], [1.965,-0.738,-0.0,1],
+        [2.035,-0.738,-0.0,1], [2.106,-0.738,-0.0,1], [2.177,-0.738,-0.0,1], [2.247,-0.738,-0.0,1],
+        [2.318,-0.738,-0.0,1], [2.389,-0.738,-0.0,1], [2.459,-0.738,-0.0,1], [2.53,-0.738,-0.0,1],
+        [2.601,-0.738,-0.0,1]
+      ];
+
+      // Runs recorded as positions only: take the heading from the path.
+      const withHeading = (points, start) =>
+        points.map(([x, y], i) => {
+          const [ax, ay] = points[Math.max(0, i - 1)];
+          const [bx, by] = points[Math.min(points.length - 1, i + 1)];
+          return [x, y, i === 0 ? start : Math.atan2(by - ay, bx - ax), 1];
+        });
+
+      const SCENES = {
+        grid: {
+          poses: withHeading(GRID_DRIVEN, -Math.PI / 2),
+          plan: GRID_PLAN,
+          text: "Dijkstra plans on a 2D grid, so its path (dashed) ignores which way the robot is facing. The robot has to curve onto it, and the path it drives (solid) is not quite the one that was planned.",
+        },
+        forward: {
+          poses: FORWARD,
+          text: "The hybrid path starts in the direction the robot is facing, and no curve is tighter than the 0.27 m the robot can turn. It only drives forward.",
+        },
+        wall: {
+          poses: WALL,
+          text: "Here the robot starts facing the divider, with no room to turn. There is no forward-only path, so the Reeds–Shepp search takes over: the robot backs up 0.21 m (white) and then drives to the goal.",
+        },
+      };
+
+      const svg = box.querySelector(".drive-svg");
+      const text = box.querySelector(".drive-text");
+      const play = box.querySelector("[data-play]");
+      const NS = "http://www.w3.org/2000/svg";
+      const SCALE = 134; // pixels per meter
+      const iso = (x, y, z = 0) => [
+        221 + 0.866 * SCALE * (x + y),
+        185 + 0.5 * SCALE * (x - y) - SCALE * z,
+      ];
+      const draw = (tag, attrs, parent, content) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (content) el.textContent = content;
+        parent.appendChild(el);
+        return el;
+      };
+      const pts = (list) => list.map((p) => iso(...p).map((v) => v.toFixed(1)).join(",")).join(" ");
+      const depth = ([x, y]) => x - y; // larger is closer to the viewer
+
+      // Faces of an upright prism, ordered from back to front, then the top.
+      // `side` picks a color from the direction the face points to.
+      const LIGHT = { left: "#212a35", right: "#19212a", top: "#2a3542" };
+      const prism = (corners, z0, z1, colors = LIGHT) => {
+        const n = corners.length;
+        const cx = corners.reduce((sum, c) => sum + c[0], 0) / n;
+        const cy = corners.reduce((sum, c) => sum + c[1], 0) / n;
+        const sides = corners.map((a, i) => {
+          const b = corners[(i + 1) % n];
+          const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          // On screen, a face pointing right is the one in shadow.
+          const right = mid[0] - cx + (mid[1] - cy) > 0;
+          return {
+            points: [[...a, z1], [...b, z1], [...b, z0], [...a, z0]],
+            fill: (i === 0 && colors.front) || (right ? colors.right : colors.left),
+            depth: depth(mid),
+          };
+        });
+        sides.sort((a, b) => a.depth - b.depth);
+        return [...sides, { points: corners.map((c) => [...c, z1]), fill: colors.top }];
+      };
+      const drawPrism = (parent, corners, z0, z1, colors, attrs = {}) =>
+        prism(corners, z0, z1, colors).forEach(({ points, fill }) =>
+          draw("polygon", { points: pts(points), fill, stroke: "#3a4756", "stroke-linejoin": "round", ...attrs }, parent)
+        );
+      const rect = (x0, x1, y0, y1) => [[x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+
+      /* ---------- The track ---------- */
+      const FLOOR = [[-0.55, 1.15], [3.01, 1.15], [3.55, 0.61], [3.55, -1.27], [-0.55, -1.27]];
+      drawPrism(svg, FLOOR, -0.07, 0, { left: "#121821", right: "#0d1218", top: "#141b24" }, { stroke: "#232b36" });
+      for (let x = 0; x <= 3; x += 0.5) {
+        draw("polyline", { points: pts([[x, 1.1], [x, -1.22]]), stroke: "#1b2430", fill: "none" }, svg);
+      }
+      for (let y = -1; y <= 1; y += 0.5) {
+        draw("polyline", { points: pts([[-0.5, y], [y > 0.6 ? 4.11 - y : 3.5, y]]), stroke: "#1b2430", fill: "none" }, svg);
+      }
+      drawPrism(svg, rect(-0.55, 3.02, 1.1, 1.15), 0, 0.4);
+      drawPrism(svg, rect(-0.55, -0.5, -1.27, 1.1), 0, 0.4);
+
+      // Goal: the ring is the 12 cm in which the robot may stop.
+      const GOAL = [2.6, -0.75];
+      const ring = ([x, y], r, attrs) => {
+        const [cx, cy] = iso(x, y);
+        return draw("ellipse", {
+          cx, cy, rx: r * SCALE * 1.2247, ry: r * SCALE * 0.7071, fill: "none", stroke: "#56b6c2", "stroke-width": 2, ...attrs,
+        }, svg);
+      };
+      ring(GOAL, 0.12, { fill: "#1f4148" });
+      const paths = draw("g", { fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      const flag = draw("g", {}, svg);
+      const [gx, gy] = iso(...GOAL);
+      draw("path", { d: `M${gx} ${gy}v-46`, stroke: "#e2e8f0", "stroke-width": 2 }, flag);
+      draw("path", { d: `M${gx} ${gy - 46}l20 7l-20 8z`, fill: "#56b6c2" }, flag);
+      draw("text", { x: gx, y: gy - 56, "font-size": 14, "text-anchor": "middle", fill: "#e2e8f0" }, flag, "goal");
+
+      const hits = draw("g", { fill: "#56b6c2" }, svg);
+      const behind = draw("g", {}, svg);
+      const divider = draw("g", { "fill-opacity": 0.3 }, svg);
+      drawPrism(divider, rect(0.975, 1.025, -0.55, 1.1), 0, 0.4);
+      const inFront = draw("g", {}, svg);
+      drawPrism(svg, [[3.55, 0.61], [3.01, 1.15], [2.975, 1.115], [3.5, 0.59]], 0, 0.06);
+      drawPrism(svg, rect(3.5, 3.55, -1.27, 0.6), 0, 0.06);
+      drawPrism(svg, rect(-0.55, 3.5, -1.27, -1.22), 0, 0.06);
+
+      /* ---------- The robot ---------- */
+      const robot = draw("g", { "stroke-linejoin": "round" }, behind);
+      const pool = [];
+      const drawRobot = ([x, y, yaw], steer) => {
+        const place = (px, py, a = 0, ox = 0, oy = 0) => {
+          // Turn around (ox, oy) first (steering), then move with the robot.
+          const wx = ox + px * Math.cos(a) - py * Math.sin(a);
+          const wy = oy + px * Math.sin(a) + py * Math.cos(a);
+          return [x + wx * Math.cos(yaw) - wy * Math.sin(yaw), y + wx * Math.sin(yaw) + wy * Math.cos(yaw)];
+        };
+        const block = (hx, hy, ox, oy, a = 0) =>
+          [[hx, -hy], [hx, hy], [-hx, hy], [-hx, -hy]].map(([px, py]) => place(px, py, a, ox, oy));
+
+        const WHEEL = { left: "#0d1117", right: "#0a0d12", top: "#141b24" };
+        const wheels = [
+          [0.1, 0.1, steer], [0.1, -0.1, steer], [-0.1, 0.1, 0], [-0.1, -0.1, 0],
+        ].map(([ox, oy, a]) => ({ at: depth(place(ox, oy)), faces: prism(block(0.036, 0.016, ox, oy, a), 0, 0.07, WHEEL), stroke: "#64748b" }));
+        wheels.sort((a, b) => a.at - b.at);
+        const lidar = Array.from({ length: 8 }, (_, i) => {
+          const a = (i + 0.5) * (Math.PI / 4);
+          return place(-0.02 + 0.045 * Math.cos(a), 0.045 * Math.sin(a));
+        });
+        const center = depth([x, y]);
+        const parts = [
+          ...wheels.filter((w) => w.at <= center),
+          // The bright side is the front.
+          { faces: prism(block(0.15, 0.075, 0, 0), 0.035, 0.12, { left: "#24505a", right: "#1d434b", top: "#3b8792", front: "#e2e8f0" }), stroke: "#56b6c2" },
+          { faces: prism(lidar, 0.12, 0.18, { left: "#2a3542", right: "#212a35", top: "#94a3b3" }), stroke: "#0d1117" },
+          ...wheels.filter((w) => w.at > center),
+        ];
+        let n = 0;
+        parts.forEach(({ faces, stroke }) =>
+          faces.forEach(({ points, fill }) => {
+            const el = pool[n] || (pool[n] = draw("polygon", { "stroke-width": 1 }, robot));
+            n += 1;
+            el.setAttribute("points", pts(points));
+            el.setAttribute("fill", fill);
+            el.setAttribute("stroke", stroke);
+          })
+        );
+        // The divider hides the robot only while it is on the far side.
+        const layer = x < 1 && y > -0.62 ? behind : inFront;
+        if (robot.parentNode !== layer) layer.appendChild(robot);
+      };
+
+      /* ---------- LiDAR: where each ray meets a wall ---------- */
+      const WALLS = [
+        [-0.5, 1.1, 3, 1.1], [3, 1.1, 3.5, 0.6], [3.5, 0.6, 3.5, -1.22], [3.5, -1.22, -0.5, -1.22], [-0.5, -1.22, -0.5, 1.1],
+        [0.975, 1.1, 0.975, -0.55], [1.025, 1.1, 1.025, -0.55], [0.975, -0.55, 1.025, -0.55],
+      ];
+      const RAYS = 72;
+      const dots = Array.from({ length: RAYS }, () => draw("circle", { r: 1.8 }, hits));
+      const scan = ([x, y, yaw]) => {
+        dots.forEach((dot, i) => {
+          const a = yaw + (i * 2 * Math.PI) / RAYS;
+          const [dx, dy] = [Math.cos(a), Math.sin(a)];
+          let range = Infinity;
+          WALLS.forEach(([ax, ay, bx, by]) => {
+            const [ex, ey] = [bx - ax, by - ay];
+            const cross = dx * ey - dy * ex;
+            if (Math.abs(cross) < 1e-9) return;
+            const t = ((ax - x) * ey - (ay - y) * ex) / cross;
+            const u = ((ax - x) * dy - (ay - y) * dx) / cross;
+            if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) range = Math.min(range, t);
+          });
+          const [cx, cy] = iso(x + dx * range, y + dy * range, 0.06);
+          dot.setAttribute("cx", cx.toFixed(1));
+          dot.setAttribute("cy", cy.toFixed(1));
+        });
+      };
+
+      /* ---------- Scenes ---------- */
+      const SPEED = 0.6; // m/s on screen: four times the robot's 0.15 m/s
+      const PAUSE = 0.45; // seconds, when it changes direction
+      let route = null; // { poses, times, total }
+      let clock = 0;
+      let frame = null;
+
+      const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+      const show = () => {
+        const { poses, times } = route;
+        let i = 1;
+        while (i < poses.length - 1 && times[i].end < clock) i += 1;
+        const [a, b] = [poses[i - 1], poses[i]];
+        const { start, end } = times[i];
+        const k = Math.min(1, Math.max(0, (clock - start) / (end - start)));
+        const yaw = turn(a[2], b[2]);
+        const pose = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + yaw * k];
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const steer = Math.max(-0.6, Math.min(0.6, Math.atan((0.2 * yaw * b[3]) / length)));
+        drawRobot(pose, steer);
+        scan(pose);
+      };
+
+      const stop = () => {
+        cancelAnimationFrame(frame);
+        frame = null;
+        play.textContent = clock > 0 && clock < route.total ? "Resume" : clock ? "Replay" : "Play";
+      };
+      const start = () => {
+        if (clock >= route.total) clock = 0;
+        play.textContent = "Pause";
+        let last = null;
+        const tick = (now) => {
+          // A hidden tab stops the frames; don't jump ahead afterwards.
+          if (last !== null) clock += Math.min(0.1, (now - last) / 1000);
+          last = now;
+          show();
+          if (clock >= route.total) {
+            clock = route.total;
+            stop();
+            return;
+          }
+          frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      };
+
+      const line = (points, attrs) =>
+        draw("polyline", { points: pts(points.map(([x, y]) => [x, y])), stroke: "#56b6c2", "stroke-width": 3, ...attrs }, paths);
+      const load = (name) => {
+        cancelAnimationFrame(frame);
+        frame = null;
+        const { poses, plan, text: words } = SCENES[name];
+        const times = [{ start: 0, end: 0 }];
+        for (let i = 1; i < poses.length; i += 1) {
+          const wait = i > 1 && poses[i][3] !== poses[i - 1][3] ? PAUSE : 0;
+          const begin = times[i - 1].end + wait;
+          const length = Math.hypot(poses[i][0] - poses[i - 1][0], poses[i][1] - poses[i - 1][1]);
+          times.push({ start: begin, end: begin + length / SPEED });
+        }
+        route = { poses, times, total: times[times.length - 1].end };
+        clock = 0;
+
+        paths.replaceChildren();
+        if (plan) line(plan, { stroke: "#94a3b3", "stroke-width": 2, "stroke-dasharray": "6 6" });
+        const back = poses.filter((p, i) => p[3] === -1 || (poses[i + 1] && poses[i + 1][3] === -1));
+        line(poses.slice(Math.max(0, back.length - 1))); // the reverse part, if any, comes first
+        if (back.length) line(back, { stroke: "#e2e8f0", "stroke-width": 4 });
+
+        text.textContent = words;
+        box.querySelectorAll("[data-scene]").forEach((button) =>
+          button.setAttribute("aria-pressed", String(button.dataset.scene === name))
+        );
+        show();
+        stop();
+      };
+
+      box.querySelectorAll("[data-scene]").forEach((button) =>
+        button.addEventListener("click", () => {
+          load(button.dataset.scene);
+          if (!prefersReducedMotion) start();
+        })
+      );
+      play.addEventListener("click", () => (frame ? stop() : start()));
+
+      load("forward");
+      box.hidden = false;
+
+      // Drive once on its own when the drawing comes into view.
+      if (!prefersReducedMotion && "IntersectionObserver" in window) {
+        const seen = new IntersectionObserver((entries) => {
+          if (!entries[0].isIntersecting) return;
+          seen.disconnect();
+          if (!frame && clock === 0) start();
+        }, { threshold: 0.6 });
+        seen.observe(svg);
+      }
+    })();
 
     /* ============================================================
        Logo replay

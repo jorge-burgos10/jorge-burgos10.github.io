@@ -276,6 +276,25 @@
       transform: scaleX(-1);
     }
 
+    /* Block diagram: links to the PDF */
+    .diagram {
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .diagram:hover {
+      border-color: var(--accent);
+    }
+
+    .diagram img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
     .figure-caption {
       color: var(--text-muted);
       font-size: 0.8rem;
@@ -318,6 +337,61 @@
       font-family: var(--font-mono);
       font-size: 0.8rem;
       color: var(--text-muted);
+    }
+
+    /* Isometric drawing: discs move from stage to stage */
+    .pipe-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: var(--font-mono);
+    }
+
+    .pipe-block {
+      transition: opacity 0.3s ease;
+    }
+
+    .pipe-tile {
+      transition: fill 0.3s ease, stroke 0.3s ease;
+    }
+
+    .pipe-wires g {
+      animation: wire-in 0.3s ease-out 0.4s backwards;
+    }
+
+    @keyframes wire-in {
+      from { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pipe-block,
+      .pipe-tile {
+        transition: none;
+      }
+
+      .pipe-wires g {
+        animation: none;
+      }
+
+      .pipe-wires .packet {
+        display: none;
+      }
+    }
+
+    /* The same state as text: for screen readers on wide screens, and
+       visible on phones, where the drawing's labels are too small */
+    @media (min-width: 641px) {
+      .pipe .pipe-stages {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    .pipe {
+      position: relative;
     }
 
     .pipe-stages {
@@ -399,6 +473,10 @@
     }
 
     @media (max-width: 640px) {
+      .pipe-svg .block-label {
+        display: none;
+      }
+
       .pipe-stages {
         grid-template-columns: 1fr;
         gap: 0.35rem;
@@ -457,13 +535,15 @@
       <p class="hero-kicker" data-typewriter>Case study</p>
       <h1 data-typewriter>PA-RISC Pipelined Processor</h1>
       <p class="subtitle">
-        A processor in Verilog that works on five instructions at once, and
-        knows when one of them has to wait for another.
+        A 32-bit processor in Verilog, based on HP’s PA-RISC architecture. It
+        works on five instructions at once, and knows when one of them has to
+        wait for another.
       </p>
       <div class="hero-facts">
         <span>Team project</span>
         <span>Verilog · Icarus Verilog</span>
-        <span>5 stages · 32-bit</span>
+        <span>My role: hazard detection and forwarding</span>
+        <span>Spring 2025</span>
       </div>
       <div class="hero-links">
         <a class="btn btn-primary btn-icon" href="https://github.com/jorge-burgos10/pa-risc-ppu" target="_blank" rel="noopener noreferrer"><svg class="ico " viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>View on GitHub</a>
@@ -476,16 +556,22 @@
     <section class="prose fade-in">
       <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
       <p>
-        Each instruction goes through five stages: fetch (IF), decode (ID),
-        execute (EX), memory (MEM) and write back (WB). A new one can start
-        every cycle, so an instruction often needs a result that an earlier
-        one has not written to its register yet.
+        A university team project: design a pipelined processor that runs a
+        subset of <strong>PA-RISC</strong>, Hewlett-Packard’s RISC
+        architecture. Each instruction goes through five stages: fetch (IF),
+        decode (ID), execute (EX), memory (MEM) and write back (WB).
       </p>
       <p>
-        The <strong>hazard detection unit</strong> solves this in two ways. If
-        the result already exists somewhere in the pipeline, it
-        <strong>forwards</strong> it to ID from EX, MEM or WB. If the result is
-        still being loaded from memory, it <strong>stalls</strong> for one cycle.
+        The main challenge was to overlap instructions without changing the
+        program’s result. A <strong>hazard detection unit</strong> forwards
+        data from EX, MEM and WB, and stalls the pipeline for one cycle when an
+        instruction needs a value that a load has not read from memory yet.
+      </p>
+      <p>
+        The processor supports arithmetic and logic operations, 8, 16 and
+        32-bit memory access, conditional branches, subroutine calls and
+        shifts. The test benches run programs in machine code on Icarus
+        Verilog and print the state of the pipeline on every cycle.
       </p>
     </section>
 
@@ -505,37 +591,57 @@
         <div class="pipe-controls">
           <button type="button" class="btn" data-step="-1">Previous</button>
           <button type="button" class="btn btn-primary" data-step="1">Next cycle</button>
+          <button type="button" class="btn" data-play>Play</button>
           <span class="pipe-count"></span>
         </div>
+        <svg class="pipe-svg" viewBox="25 10 770 510" aria-hidden="true" focusable="false"></svg>
         <ol class="pipe-stages"></ol>
         <p class="pipe-text" aria-live="polite"></p>
         <dl class="pipe-signals"></dl>
       </div>
       <p class="figure-caption">
-        Recorded from the project’s Verilog in Icarus Verilog, running
-        <code>Test_2_PA_risc.txt</code>. Dimmed instructions are the ones before
-        and after this sequence. The signals are the hazard unit’s outputs.
+        Recorded from the project’s Verilog in Icarus Verilog. Gray discs are
+        the instructions before and after this sequence. The signals are the
+        hazard unit’s outputs.
       </p>
     </section>
 
     <!-- ============================================================
-         Design
+         Block diagram
          ============================================================ -->
     <section class="fade-in">
-      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">what is inside</span></h2>
+      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">the full design</span></h2>
+      <a class="diagram" href="images/pa-risc/ppu-diagram.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open the block diagram as a PDF">
+        <img src="images/pa-risc/ppu-diagram.webp" width="2200" height="1446" alt="Block diagram of the processor: program counter, instruction memory, register file, ALU and data memory, separated by the IF/ID, ID/EX, EX/MEM and MEM/WB registers, with the control unit and the data hazard detection unit below" loading="lazy" />
+      </a>
+      <p class="figure-caption">
+        The team’s block diagram. Data paths in blue, control signals in red.
+        Select it to open the <a href="images/pa-risc/ppu-diagram.pdf" target="_blank" rel="noopener noreferrer">full-size PDF</a>.
+      </p>
+    </section>
+
+    <!-- ============================================================
+         My role
+         ============================================================ -->
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">my role</span></h2>
       <ul class="feature-list">
         <li>
-          <strong>Instructions.</strong> Arithmetic and logic, shifts, loads and
-          stores of bytes, halfwords and words, and branches.
+          <strong>Hazard detection and forwarding.</strong> Implemented the unit
+          that picks the forwarding path for each operand and stalls the
+          pipeline when a load’s value is not ready.
         </li>
         <li>
-          <strong>Hazard detection.</strong> Compares the registers ID reads with
-          the ones EX, MEM and WB will write, then picks a forwarding path or
-          freezes the program counter and sends a NOP to EX.
+          <strong>Control unit and memories.</strong> Worked on the control unit
+          and on the instruction and data memories.
         </li>
         <li>
-          <strong>Test bench.</strong> Loads a binary program, prints every stage
-          on each clock cycle, and lists the memory bytes that changed.
+          <strong>Final integration.</strong> Helped put the full processor
+          together, with fixes to the data memory and the ALU operations.
+        </li>
+        <li>
+          <strong>Documentation.</strong> Documented the architecture and how to
+          build and simulate the project.
         </li>
       </ul>
     </section>
@@ -743,7 +849,7 @@
        Pipeline stepper
        ------------------------------------------------------------
        Stage contents and hazard signals recorded from the project's
-       Verilog (Test_2_PA_risc.txt, instructions at addresses 56 to 104).
+       Verilog, and drawn as discs moving through the five stages.
        ============================================================ */
     (() => {
       const box = document.getElementById("pipeline");
@@ -809,7 +915,286 @@
       const count = box.querySelector(".pipe-count");
       const signals = box.querySelector(".pipe-signals");
       const [previous, next] = box.querySelectorAll("[data-step]");
+      const play = box.querySelector("[data-play]");
       let current = 0;
+
+      /* ---------- Isometric drawing ----------
+         The pipeline is a U-shaped track: IF, ID and EX on the way out,
+         MEM and WB on the way back, so WB ends next to the registers it
+         writes. Each instruction is a disc that moves along the track. */
+      const svg = box.querySelector(".pipe-svg");
+      const NS = "http://www.w3.org/2000/svg";
+      const K = 1.12;
+      const iso = (a, b, z = 0) => [322 + 0.866 * K * (a - b), 78 + 0.5 * K * (a + b) - K * z];
+      const draw = (tag, attrs, parent, content) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (content) el.textContent = content;
+        parent.appendChild(el);
+        return el;
+      };
+      const pts = (list) => list.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+      const curve = (points) => "M" + points.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L");
+
+      // Outlines on the ground, listed clockwise as seen from above.
+      const circle = (a, b, r, n = 48) =>
+        Array.from({ length: n }, (_, i) => {
+          const t = (i * 2 * Math.PI) / n;
+          return [a + r * Math.cos(t), b + r * Math.sin(t)];
+        });
+      const rounded = (a0, a1, b0, b1, r, r2 = r) => {
+        const corner = (a, b, from, radius) =>
+          Array.from({ length: 13 }, (_, i) => {
+            const t = from + (i * Math.PI) / 24;
+            return [a + radius * Math.cos(t), b + radius * Math.sin(t)];
+          });
+        return [
+          ...corner(a1 - r2, b1 - r2, 0, r2), ...corner(a0 + r, b1 - r, Math.PI / 2, r),
+          ...corner(a0 + r, b0 + r, Math.PI, r), ...corner(a1 - r2, b0 + r2, -Math.PI / 2, r2),
+        ];
+      };
+      // A solid with that outline. The light comes from the left, so each
+      // side gets its shade from the direction it faces.
+      const mix = (from, to, k) =>
+        "#" + [1, 3, 5].map((i) => {
+          const [x, y] = [from, to].map((c) => parseInt(c.slice(i, i + 2), 16));
+          return Math.round(x + (y - x) * k).toString(16).padStart(2, "0");
+        }).join("");
+      const solid = (parent, outline, z0, z1, { light, dark, top, line = "none" }) => {
+        outline.forEach((p, i) => {
+          const q = outline[(i + 1) % outline.length];
+          const [na, nb] = [q[1] - p[1], p[0] - q[0]];
+          if (na + nb <= 0) return; // faces away
+          const fill = mix(light, dark, Math.min(1, Math.max(0, 0.5 + (na - nb) / (2 * Math.hypot(na, nb)))));
+          draw("polygon", {
+            points: pts([iso(...p, z1), iso(...q, z1), iso(...q, z0), iso(...p, z0)]), fill, stroke: fill, "stroke-width": 0.8,
+          }, parent);
+        });
+        return draw("polygon", { points: pts(outline.map((p) => iso(...p, z1))), fill: top, stroke: line, "stroke-linejoin": "round" }, parent);
+      };
+      const STONE = { light: "#26313d", dark: "#161d26", top: "#2a3542", line: "#3a4756" };
+      const TEAL = { light: "#2f6d77", dark: "#1b4149", top: "#3f909c", line: "#6fcbd6" };
+      const GROUND = { light: "#141b24", dark: "#0b1016", top: "#18202a", line: "#26303b" };
+
+      // The track: out along b = 50, a half circle, and back along b = 230.
+      const TURN = 390;
+      const ARC = Math.PI * 90;
+      const onTrack = (s, side = 0) => {
+        if (s <= TURN) return [s, 50 - side];
+        if (s >= TURN + ARC) return [TURN - (s - TURN - ARC), 230 + side];
+        const t = (s - TURN) / 90 - Math.PI / 2;
+        return [TURN + (90 + side) * Math.cos(t), 140 + (90 + side) * Math.sin(t)];
+      };
+      const END = 2 * TURN + ARC;
+      const STOPS = [50, 200, 350, TURN + ARC + 40, TURN + ARC + 190];
+      const GATES = [125, 275, TURN + ARC / 2, TURN + ARC + 115];
+      const strip = (side) => {
+        const list = [];
+        for (let s = 0; s <= END; s += 10) list.push(onTrack(s, side));
+        list.push(onTrack(END, side));
+        return list;
+      };
+
+      const groundText = (parent, a, b, z, content, attrs = {}) => {
+        const [x, y] = iso(a, b, z);
+        draw("text", {
+          transform: `matrix(0.866 0.5 -0.866 0.5 ${x.toFixed(1)} ${y.toFixed(1)})`,
+          "font-size": 22, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "#94a3b3", ...attrs,
+        }, parent, content);
+      };
+      const pipe = (parent, points) => {
+        const d = curve(points.map((p) => iso(...p)));
+        draw("path", { d, fill: "none", stroke: "#3a4756", "stroke-width": 8, "stroke-linecap": "round" }, parent);
+        draw("path", { d, fill: "none", stroke: "#111820", "stroke-width": 4, "stroke-linecap": "round" }, parent);
+        return d;
+      };
+
+      /* Everything is painted from back to front, in these layers. */
+      const layer = () => draw("g", {}, svg);
+      const base = layer();
+      const backDiscs = layer();
+      const middle = layer();
+      const frontDiscs = layer();
+      const front = layer();
+      const wires = draw("g", { class: "pipe-wires" }, svg);
+      const labels = layer();
+
+      solid(base, circle(50, -48, 50), -14, 0, GROUND);
+      solid(base, circle(350, -50, 54), -14, 0, GROUND);
+      solid(base, circle(350, 338, 52), -14, 0, GROUND);
+      solid(base, rounded(-34, 532, -2, 282, 46, 141), -14, 0, GROUND);
+      draw("polygon", {
+        points: pts([...strip(29), ...strip(-29).reverse()].map((p) => iso(...p))), fill: "#10161e", stroke: "#2c3846", "stroke-linejoin": "round",
+      }, base);
+      // Where each instruction stops.
+      const spots = STOPS.map((s) =>
+        draw("polygon", { class: "pipe-tile", points: pts(circle(...onTrack(s), 35).map((p) => iso(...p))), fill: "#18202a", stroke: "#2c3846" }, base)
+      );
+      STAGES.forEach((stage, i) => {
+        const [a, b] = [[50, 97], [252, 98], [350, 97], [404, 273], [200, 275]][i];
+        groundText(base, a, b, 0, stage);
+      });
+
+      // Instruction memory: a stack of pages feeding IF.
+      pipe(base, [[50, -20], [50, 14]]);
+      [0, 11, 22].forEach((z) => solid(base, rounded(22, 78, -80, -24, 12), z, z + 8, STONE));
+
+      // The ALU, with its usual notched shape, does the work of EX.
+      const aluPath = pipe(base, [[350, 14], [350, -22]]);
+      const ALU = [[36, -17], [36, 17], [-30, 37], [-30, 11], [-16, 0], [-30, -11], [-30, -37]];
+      solid(base, ALU.map(([a, b]) => [350 + a, -50 + b]), 0, 24, STONE);
+      groundText(base, 357, -50, 24, "ALU", { "font-size": 18, fill: "#e2e8f0" });
+
+      // Register file: WB writes it and ID reads it.
+      const writePath = pipe(base, [[200, 200], [200, 168]]);
+      pipe(base, [[200, 112], [200, 84]]);
+      solid(middle, rounded(160, 240, 116, 168, 12), 0, 26, STONE);
+      for (let a = 174; a <= 226; a += 13) {
+        draw("path", { d: curve([iso(a, 126, 26), iso(a, 158, 26)]), stroke: "#56b6c2", "stroke-width": 3.5, "stroke-linecap": "round", opacity: 0.75 }, middle);
+      }
+
+      // Data memory: MEM reads and writes it.
+      const memPath = [[350, 304], [350, 262]];
+      const memLine = pipe(front, memPath);
+      const memBack = curve([...memPath].reverse().map((p) => iso(...p)));
+      [0, 14, 28].forEach((z) => solid(front, circle(350, 340, 32), z, z + 11, STONE));
+
+      // The registers between stages are gates over the track. They close
+      // while the hazard unit holds the pipeline.
+      const gates = GATES.map((s, i) => {
+        const [far, near] = i < 2 ? [33, -33] : [-33, 33];
+        const up = (side, z) => iso(...onTrack(s, side), z);
+        const post = { fill: "none", stroke: "#56b6c2", "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round" };
+        draw("path", { d: curve([up(far, 0), up(far, 40)]), ...post }, base);
+        const target = i < 2 ? middle : front;
+        const bar = draw("path", {
+          d: curve([up(far, 16), up(near, 16)]), stroke: "#e2e8f0", "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": "9 7", opacity: 0,
+        }, target);
+        const [p, q] = [up(far, 40), up(near, 40)];
+        const top = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 16];
+        draw("path", { d: `M${p.join(" ")} Q${top.join(" ")} ${q.join(" ")} L${up(near, 0).join(" ")}`, ...post }, target);
+        return bar;
+      });
+
+      // Every instruction gets one disc, created once and then moved. The
+      // stall's NOP and the program's own NOP are different discs.
+      const idAt = (cycle, stage) => {
+        const name = CYCLES[cycle].stages[stage];
+        return name === "NOP" && stage === 0 ? "NOP-next" : name;
+      };
+      const discs = new Map();
+      CYCLES.forEach((cycle, t) => {
+        for (let stage = 4; stage >= 0; stage--) {
+          const id = idAt(t, stage);
+          if (!discs.has(id)) discs.set(id, { name: cycle.stages[stage], at: {} });
+          discs.get(id).at[t] = stage;
+        }
+      });
+      const [ox, oy] = iso(0, 0);
+      discs.forEach((disc) => {
+        const main = MAIN.includes(disc.name);
+        const nop = disc.name === "NOP";
+        const g = draw("g", { class: "pipe-block" }, backDiscs);
+        const shape = draw("g", {}, g);
+        if (nop) {
+          draw("polygon", {
+            points: pts(circle(0, 0, 25).map((p) => iso(...p, 4))), fill: "#141b24", stroke: "#94a3b3", "stroke-width": 1.5, "stroke-dasharray": "5 5",
+          }, shape);
+        } else {
+          solid(shape, circle(0, 0, 27), 0, 17, main ? TEAL : STONE);
+          draw("polygon", { points: pts(circle(0, 0, 18).map((p) => iso(...p, 17))), fill: "none", stroke: main ? "#a5e3ea" : "#4a5868", "stroke-width": 1.5 }, shape);
+        }
+        const tag = draw("g", { class: "pipe-block" }, labels);
+        const high = nop ? 26 : 44;
+        const text = (y, attrs, content) =>
+          draw("text", { class: "block-label", x: ox, y: oy - y, "text-anchor": "middle", ...attrs }, tag, content);
+        text(high, { "font-size": 15, "font-weight": main ? 700 : 400, fill: main ? "#e2e8f0" : "#94a3b3" }, disc.name);
+        disc.state = text(high + 17, { "font-size": 13, fill: "#56b6c2" });
+        disc.el = g;
+        disc.tag = tag;
+        disc.first = Math.min(...Object.keys(disc.at).map(Number));
+        // Before its first cycle a disc waits at the start of the track; the
+        // stall's NOP appears in place, in EX.
+        disc.before = disc.at[disc.first] === 0 ? 0 : STOPS[disc.at[disc.first]];
+        disc.s = null;
+      });
+      const place = (disc, s) => {
+        disc.s = s;
+        const [a, b] = onTrack(s);
+        const [x, y] = iso(a, b);
+        const move = `translate(${(x - ox).toFixed(1)} ${(y - oy).toFixed(1)})`;
+        disc.el.setAttribute("transform", move);
+        disc.tag.setAttribute("transform", move);
+        const target = b < 140 ? backDiscs : frontDiscs;
+        if (disc.el.parentNode !== target) target.appendChild(disc.el);
+      };
+
+      // Discs follow the curve of the track, so they are moved by hand.
+      let frame = null;
+      const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+      const moveTo = (goals) => {
+        cancelAnimationFrame(frame);
+        const moves = goals.map(([disc, to]) => [disc, disc.s, to]);
+        if (prefersReducedMotion || moves.some(([, from]) => from === null)) {
+          moves.forEach(([disc, , to]) => place(disc, to));
+          return;
+        }
+        const began = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, Math.max(0, (now - began) / 700));
+          moves.forEach(([disc, from, to]) => place(disc, from + (to - from) * ease(t)));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      };
+
+      const wire = (d, attrs = {}) => {
+        const g = draw("g", {}, wires);
+        draw("path", { d, fill: "none", stroke: "#56b6c2", "stroke-width": 2.5, "stroke-dasharray": "6 5", ...attrs }, g);
+        const packet = draw("circle", { class: "packet", r: 5, fill: "#e2e8f0", stroke: "#56b6c2", "stroke-width": 2 }, g);
+        draw("animateMotion", { dur: "1.6s", repeatCount: "indefinite", path: d }, packet);
+        return g;
+      };
+
+      const drawCycle = () => {
+        const cycle = CYCLES[current];
+        moveTo([...discs.values()].map((disc) => {
+          const here = disc.at[current];
+          disc.el.style.opacity = disc.tag.style.opacity = here === undefined ? 0 : 1;
+          const state = here === undefined ? "" : cycle.states[here] || "";
+          disc.state.textContent = state.includes("→") ? "" : state;
+          return [disc, here !== undefined ? STOPS[here] : current < disc.first ? disc.before : END];
+        }));
+        const held = spots.map((spot, i) => {
+          const stalled = Boolean(cycle.states[i]) && !cycle.states[i].includes("→");
+          spot.setAttribute("fill", stalled ? "#1f4148" : "#18202a");
+          spot.setAttribute("stroke", stalled ? "#56b6c2" : "#2c3846");
+          return stalled;
+        });
+        gates.forEach((bar, i) => bar.setAttribute("opacity", i < 2 && held[i] ? 1 : 0));
+
+        wires.replaceChildren();
+        // Forwarding: the value jumps from MEM or WB back to ID.
+        Object.entries(cycle.states).forEach(([stage, state]) => {
+          if (!state.includes("→")) return;
+          const fromMem = stage === "3";
+          const [x0, y0] = iso(...onTrack(STOPS[stage]), 17);
+          const [x1, y1] = iso(...onTrack(STOPS[1]), 17);
+          const [cx, cy] = fromMem ? [x0 + 4, y1 + 40] : [x0 - 46, y1 - 10];
+          const g = wire(`M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}`);
+          draw("text", {
+            class: "block-label", x: (x0 + 2 * cx + x1) / 4 + (fromMem ? -14 : -12), y: (y0 + 2 * cy + y1) / 4 + (fromMem ? 30 : 0),
+            "text-anchor": "end", "font-size": 15, "font-weight": 700, fill: "#56b6c2",
+          }, g, state.split(" ")[0]);
+        });
+        // Every instruction uses the ALU in EX, loads and stores to get the
+        // memory address. Loads read memory in MEM and stores write it. In WB, the result
+        // goes into the register file.
+        if (cycle.stages[2] !== "NOP") wire(aluPath);
+        if (cycle.stages[3].startsWith("LDW")) wire(memLine);
+        if (cycle.stages[3].startsWith("ST")) wire(memBack);
+        if (/^(ADD|LDW)/.test(cycle.stages[4])) wire(writePath);
+      };
 
       const span = (className, content) => {
         const el = document.createElement("span");
@@ -850,16 +1235,45 @@
         text.textContent = cycle.text;
         count.textContent = `cycle ${current + 1} of ${CYCLES.length}`;
         previous.disabled = current === 0;
+        drawCycle();
         next.textContent = current === CYCLES.length - 1 ? "Start again" : "Next cycle";
       };
 
-      previous.addEventListener("click", () => {
-        current = Math.max(0, current - 1);
+      // Play advances on its own, slowly enough to read each step.
+      let timer = null;
+      const stop = () => {
+        clearInterval(timer);
+        timer = null;
+        play.textContent = "Play";
+      };
+      const go = (cycle) => {
+        current = cycle;
         render();
+      };
+
+      previous.addEventListener("click", () => {
+        stop();
+        go(Math.max(0, current - 1));
       });
       next.addEventListener("click", () => {
-        current = (current + 1) % CYCLES.length;
-        render();
+        stop();
+        go((current + 1) % CYCLES.length);
+      });
+      play.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          return;
+        }
+        play.textContent = "Pause";
+        go((current + 1) % CYCLES.length);
+        if (current === CYCLES.length - 1) {
+          stop();
+          return;
+        }
+        timer = setInterval(() => {
+          go(current + 1);
+          if (current === CYCLES.length - 1) stop();
+        }, 4500);
       });
 
       render();

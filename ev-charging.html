@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A Java console app for sharing electric bikes, scooters and skateboards between students at five campus stations. Follow one reservation, step by step. By Jorge Burgos." />
+  <title>Personal Electric Vehicle Reservation System — Case Study · Jorge Burgos</title>
+
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="canonical" href="https://jorgeburgos.me/ev-charging.html" />
+
+  <!-- Link preview (LinkedIn, WhatsApp, Slack, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jorgeburgos.me/ev-charging.html" />
+  <meta property="og:title" content="Personal Electric Vehicle Reservation System — Case Study · Jorge Burgos" />
+  <meta property="og:description" content="A Java console app for sharing electric vehicles on campus. Follow one reservation, step by step." />
+  <meta property="og:image" content="https://jorgeburgos.me/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jorge Burgos, Computer Engineering at UPRM: backend, data, automation, cloud" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Draw the "jb." logo once per browser session (skipped for reduced motion) -->
+  <script>
+    try {
+      if (
+        !sessionStorage.getItem("logoAnimated") &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.classList.add("logo-intro");
+        sessionStorage.setItem("logoAnimated", "1");
+      }
+    } catch (error) {
+      // Storage unavailable — show the logo without the animation.
+    }
+  </script>
+
+  <!-- Google Fonts: JetBrains Mono for headings/code, Inter for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    section {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Subtle fade-in on scroll (only animation on the page) */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .fade-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .typewriter-cursor {
+        animation: none;
+      }
+    }
+
+    .nav-back {
+      color: var(--text-muted);
+    }
+
+    .nav-back:hover,
+    .nav-back:focus-visible {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ============================================================
+       Hero
+       ============================================================ */
+    .hero {
+      padding: 4rem 0 3rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero .subtitle {
+      color: var(--text-muted);
+      max-width: 44rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-facts span::before {
+      content: "▸ ";
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       Prose + lists
+       ============================================================ */
+    .prose p {
+      color: var(--text-muted);
+      max-width: 46rem;
+      margin-bottom: 1rem;
+    }
+
+    .prose strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .feature-list {
+      list-style: none;
+      max-width: 46rem;
+    }
+
+    .feature-list li {
+      color: var(--text-muted);
+      padding-left: 1.4rem;
+      position: relative;
+      margin-bottom: 0.6rem;
+    }
+
+    .feature-list li::before {
+      content: "▸";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+    }
+
+    .feature-list strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       Mobile
+       ============================================================ */
+    @media (max-width: 640px) {
+      section {
+        padding: 2.25rem 0;
+      }
+      .hero {
+        padding: 3rem 0 2.25rem;
+      }
+    }
+
+    /* Taller hit area (24px+) for the back link, same look */
+    .nav-back {
+      display: inline-block;
+      padding: 0.25rem 0;
+    }
+
+    /* ============================================================
+       Case study cover — same art as the project card
+       ============================================================ */
+    .case-cover {
+      position: relative;
+      margin-top: 2rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 16 / 5;
+      view-transition-name: ev-charging-cover;
+    }
+
+    .case-cover img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .case-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(13, 17, 23, 0.94) 0%,
+        rgba(13, 17, 23, 0.55) 28%,
+        transparent 55%
+      );
+    }
+
+    .case-cover .cover-title,
+    .case-cover .cover-note {
+      position: absolute;
+      z-index: 1;
+      font-family: var(--font-mono);
+    }
+
+    .case-cover .cover-title {
+      left: 1.1rem;
+      bottom: 0.9rem;
+      color: var(--text);
+      font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .case-cover .cover-title::before {
+      content: "> ";
+      color: var(--accent);
+    }
+
+    .case-cover .cover-note {
+      top: 0.8rem;
+      right: 0.9rem;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      background: rgba(13, 17, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.15rem 0.45rem;
+    }
+
+    .case-cover + .hero {
+      padding-top: 2.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .case-cover {
+        aspect-ratio: 16 / 9;
+        margin-top: 1.25rem;
+      }
+    }
+
+    /* Icons (Rune Icons, Apache 2.0; GitHub logo from Simple Icons) */
+    .ico {
+      flex: none;
+      width: 1em;
+      height: 1em;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-icon .ico {
+      width: 15px;
+      height: 15px;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ico-back {
+      width: 14px;
+      height: 14px;
+      transform: scaleX(-1);
+    }
+
+    .figure-caption {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ============================================================
+       Reservation stepper
+       ============================================================ */
+    .flow {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+    }
+
+    .flow-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .flow-controls .btn {
+      background: none;
+      cursor: pointer;
+    }
+
+    .flow-controls .btn:hover:not(:disabled) {
+      background: var(--accent-dim);
+    }
+
+    .flow-controls .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .flow-count {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Isometric drawing: vehicles move between the station and Luis */
+    .flow-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: var(--font-mono);
+    }
+
+    .flow-item {
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.3s ease;
+    }
+
+    .flow-wires g {
+      animation: wire-in 0.3s ease-out 0.4s backwards;
+    }
+
+    @keyframes wire-in {
+      from { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flow-item {
+        transition: none;
+      }
+
+      .flow-wires g {
+        animation: none;
+      }
+
+      .flow-wires .packet {
+        display: none;
+      }
+    }
+
+    /* The same state as text: for screen readers on wide screens, and
+       visible on phones, where the drawing's labels are too small */
+    .flow-state {
+      display: grid;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .flow-state div {
+      display: flex;
+      gap: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.7rem;
+    }
+
+    .flow-state dt {
+      flex: none;
+      width: 6.5rem;
+      color: var(--text-muted);
+    }
+
+    .flow {
+      position: relative;
+    }
+
+    @media (min-width: 641px) {
+      .flow-state {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    .flow-text {
+      max-width: 46rem;
+      min-height: 3.4em;
+    }
+
+    .flow-output {
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      min-height: 4.2em;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: pre-line;
+    }
+
+    @media (max-width: 640px) {
+      .flow-svg .small-label {
+        display: none;
+      }
+
+      .flow-text {
+        min-height: 8.2em;
+      }
+
+      .flow-state div:last-child {
+        min-height: 3.9rem;
+      }
+
+      .flow-output {
+        min-height: 5.6em;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <!-- ============================================================
+       Top navigation — back to the portfolio
+       ============================================================ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-name" aria-label="Jorge Burgos — home"><svg class="nav-logo" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><g fill="none" stroke="#e2e8f0" stroke-width="7"><path class="logo-stroke" pathLength="1" style="--d: 0.1s" d="M17 23.5V48Q17 57 8.5 57"/><path class="logo-stroke" pathLength="1" style="--d: 0.3s" d="M28 10V49.5"/><path class="logo-stroke" pathLength="1" style="--d: 0.5s" d="M47 36.5A9.5 9.5 0 1 1 28 36.5A9.5 9.5 0 1 1 47 36.5"/></g><circle class="logo-dot" style="--d: 0.75s" cx="17" cy="13.5" r="4" fill="#e2e8f0"/><circle class="logo-dot" style="--d: 1.05s" cx="57" cy="45.5" r="4" fill="#56b6c2"/></svg></a>
+      <a href="index.html#projects" class="nav-back"><svg class="ico ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12H19M12 19L19 12L12 5"/></svg>back to projects</a>
+    </div>
+  </nav>
+
+  <main class="wrap" id="content">
+    <!-- ============================================================
+         Hero
+         ============================================================ -->
+    <div class="case-cover" aria-hidden="true">
+      <img src="images/covers/ev-charging.svg" alt="" width="800" height="500" />
+      <span class="cover-note">5 stations · UPRM</span>
+      <span class="cover-title">ev-charging</span>
+    </div>
+
+    <section class="hero fade-in">
+      <p class="hero-kicker" data-typewriter>Case study</p>
+      <h1 data-typewriter>Personal Electric Vehicle Reservation System</h1>
+      <p class="subtitle">
+        A Java console app where students share electric bikes, scooters and
+        skateboards. Owners list them at a campus station, and clients reserve
+        them by the hour.
+      </p>
+      <div class="hero-facts">
+        <span>Team of 2</span>
+        <span>Java</span>
+        <span>University project</span>
+        <span>April 2025</span>
+      </div>
+      <div class="hero-links">
+        <a class="btn btn-primary btn-icon" href="https://github.com/jorge-burgos10/EV-Charging-Station-Reservation-System" target="_blank" rel="noopener noreferrer"><svg class="ico " viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>View on GitHub</a>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         Overview
+         ============================================================ -->
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">01</span> <span class="label">overview</span></h2>
+      <p>
+        Some students have an electric vehicle that sits unused for hours.
+        Others need one for a short while. This program connects them through
+        <strong>five stations</strong> on campus, each with its own capacity.
+      </p>
+      <p>
+        A user can be a <strong>client</strong>, an <strong>owner</strong> or
+        both. Signing up requires a valid student number and a
+        <code>@upr.edu</code> email. Every reservation is checked against the
+        rules and priced in credits before it is saved.
+      </p>
+    </section>
+
+    <!-- ============================================================
+         Reservation stepper
+         ============================================================ -->
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">02</span> <span class="label">one reservation, step by step</span></h2>
+      <div class="prose">
+        <p>
+          Ana lists two vehicles at the Stefani station and Luis tries to
+          reserve them. Step through it to see what the program accepts and
+          what it turns down.
+        </p>
+      </div>
+      <noscript><p class="figure-caption">The stepper needs JavaScript.</p></noscript>
+      <div class="flow" id="reservation" hidden>
+        <div class="flow-controls">
+          <button type="button" class="btn" data-step="-1">Previous</button>
+          <button type="button" class="btn btn-primary" data-step="1">Next step</button>
+          <button type="button" class="btn" data-play>Play</button>
+          <span class="flow-count"></span>
+        </div>
+        <svg class="flow-svg" viewBox="0 -20 800 560" aria-hidden="true" focusable="false"></svg>
+        <dl class="flow-state"></dl>
+        <div class="flow-live" aria-live="polite">
+          <p class="flow-text"></p>
+          <p class="flow-output"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         Rules and data structures
+         ============================================================ -->
+    <section class="fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">03</span> <span class="label">rules and data structures</span></h2>
+      <ul class="feature-list">
+        <li>
+          <strong>Reservations.</strong> Between 7:00 AM and 6:00 PM, for up to
+          six hours, with one active reservation per student at each station.
+        </li>
+        <li>
+          <strong>Vehicles.</strong> Up to two listed per owner, as long as the
+          station has space. IDs come from the owner’s student number, with a
+          suffix when one is already taken.
+        </li>
+        <li>
+          <strong>Pricing.</strong> The first hour costs 3 credits for a bike, 2
+          for a scooter and 1 for a skateboard. Each extra hour adds 2, 1 or 0.5
+          credits, and partial hours round up.
+        </li>
+        <li>
+          <strong><code>HashMap</code></strong> for users and stations, which are
+          always looked up by key: the student number or the station name.
+        </li>
+        <li>
+          <strong><code>HashSet</code></strong> for vehicles, where order does
+          not matter.
+        </li>
+        <li>
+          <strong><code>LinkedList</code></strong> for each station’s
+          reservations, kept in the order they were made.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============================================================
+         My role
+         ============================================================ -->
+    <section class="prose fade-in">
+      <h2 class="section-title" data-typewriter-scroll><span class="num">04</span> <span class="label">my role</span></h2>
+      <p>
+        I designed and built the system with one teammate. We worked together on
+        every module instead of splitting the tasks: users, vehicles, stations,
+        reservations and the menu that connects them.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Jorge Burgos · <a href="index.html">back to portfolio</a>
+  </footer>
+
+  <script>
+    /* ============================================================
+       Typewriter title
+       ------------------------------------------------------------
+       On the first visit of a browser session, "Case study" and the
+       project name type themselves quickly and the cursor stays on the
+       title; everything else is visible right away. Section headings
+       type as each section scrolls into view. Later visits show the
+       title already typed, with the cursor.
+       ============================================================ */
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const TYPE_TICK = 16; // ms — roughly one frame
+    const typewriterParts = new Map();
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function createCursor() {
+      const cursor = document.createElement("span");
+      cursor.className = "typewriter-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      return cursor;
+    }
+
+    // Splits every text node of `el` into a typed part (the node itself,
+    // emptied) and an invisible "rest" span that still holds the text.
+    function prepareTypewriter(el, { hide = true } = {}) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+
+      const parts = [];
+      nodes.forEach((node) => {
+        const text = node.nodeValue.replace(/\s+/g, " ");
+        if (!text.trim()) return;
+
+        const rest = document.createElement("span");
+        rest.className = "typewriter-rest";
+        rest.textContent = text;
+        rest.typedNode = node;
+        node.nodeValue = "";
+        node.after(rest);
+        parts.push({ node, rest });
+      });
+
+      typewriterParts.set(el, parts);
+      if (hide) el.classList.add("typewriter-pending");
+    }
+
+    // `speed` is ms per character; fast speeds type several characters per tick.
+    async function typeElement(el, { speed = 28, keepCursor = false, pauseAfter = 0 } = {}) {
+      const parts = typewriterParts.get(el) || [];
+      typewriterParts.delete(el);
+      el.classList.remove("typewriter-pending");
+
+      const cursor = createCursor();
+      const perTick = Math.max(1, Math.round(TYPE_TICK / speed));
+      const delay = Math.max(speed, TYPE_TICK);
+
+      for (const { node, rest } of parts) {
+        if (!rest.isConnected) continue; // already completed by finishTypewriters()
+        rest.before(cursor);
+
+        let remaining = rest.textContent;
+        while (remaining && rest.isConnected) {
+          node.nodeValue += remaining.slice(0, perTick);
+          remaining = remaining.slice(perTick);
+          rest.textContent = remaining;
+          await sleep(delay);
+        }
+        rest.remove();
+      }
+
+      if (keepCursor) {
+        el.appendChild(cursor);
+      } else {
+        cursor.remove();
+      }
+      if (pauseAfter) await sleep(pauseAfter);
+    }
+
+    // Completes every pending/running typewriter at once.
+    function finishTypewriters() {
+      document.querySelectorAll(".typewriter-rest").forEach((rest) => {
+        rest.typedNode.nodeValue += rest.textContent;
+        rest.remove();
+      });
+      document.querySelectorAll(".typewriter-pending").forEach((el) => {
+        el.classList.remove("typewriter-pending");
+      });
+      typewriterParts.clear();
+    }
+
+    function ensureTitleCursor() {
+      const title = document.querySelector(".hero h1");
+      if (title && !title.querySelector(".typewriter-cursor")) {
+        title.appendChild(createCursor());
+      }
+    }
+
+    let introSeen = false;
+    try {
+      introSeen = sessionStorage.getItem("caseStudyIntroSeen") === "1";
+      sessionStorage.setItem("caseStudyIntroSeen", "1");
+    } catch (error) {
+      // Storage unavailable (private mode, etc.) — just play the intro.
+    }
+
+    // Section headings type themselves (with a passing cursor) each time
+    // their section scrolls into view, on every visit — not only the first.
+    if (!prefersReducedMotion) {
+      document
+        .querySelectorAll("[data-typewriter-scroll]")
+        .forEach((heading) => prepareTypewriter(heading, { hide: false }));
+    }
+
+    if (prefersReducedMotion) {
+      // Plain text, no animation.
+    } else if (introSeen) {
+      ensureTitleCursor();
+    } else {
+      const kicker = document.querySelector(".hero .hero-kicker");
+      const title = document.querySelector(".hero h1");
+
+      // Prepare everything before the first paint so nothing flashes.
+      [kicker, title].forEach((el) => el && prepareTypewriter(el));
+
+      (async () => {
+        if (kicker) await typeElement(kicker, { speed: 24, pauseAfter: 120 });
+        if (title) await typeElement(title, { speed: 24, keepCursor: true });
+      })();
+    }
+
+    /* ============================================================
+       Subtle fade-in on scroll (+ typed section headings)
+       ============================================================ */
+    const fadeEls = document.querySelectorAll(".fade-in");
+    const reveal = (el) => {
+      el.classList.add("visible");
+      const heading = el.querySelector("[data-typewriter-scroll]");
+      if (heading && typewriterParts.has(heading)) {
+        // Start once the section has mostly faded in, and type slowly enough
+        // for the cursor to be seen.
+        setTimeout(() => typeElement(heading, { speed: 60 }), 350);
+      }
+    };
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              reveal(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        // threshold 0 + a small bottom margin so sections taller than the
+        // viewport (like the screenshot-heavy walkthrough) still reveal as soon
+        // as their top scrolls into view — a percentage threshold can be
+        // impossible to satisfy when the element is taller than the screen.
+        { threshold: 0, rootMargin: "0px 0px -10% 0px" }
+      );
+      fadeEls.forEach((el) => observer.observe(el));
+    } else {
+      fadeEls.forEach(reveal);
+    }
+
+    // Safety net: when the page is restored from the back/forward cache
+    // (leaving and returning), force everything visible so no section can get
+    // stuck hidden.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      finishTypewriters();
+      if (!prefersReducedMotion) ensureTitleCursor();
+      fadeEls.forEach(reveal);
+    });
+
+    /* ============================================================
+       A hello for whoever opens the developer console
+       ============================================================ */
+    console.log(
+      "%cjb.%c\n\nHi! Thanks for looking under the hood.\n" +
+        "This site is plain HTML, CSS, and JavaScript, no framework.\n" +
+        "Source: https://github.com/jorge-burgos10/jorge-burgos10.github.io\n" +
+        "Looking for a Summer 2027 internship: jorgeburgos859@gmail.com",
+      "font: 700 28px 'JetBrains Mono', monospace; color: #56b6c2;",
+      "font: 13px 'JetBrains Mono', monospace; color: inherit;"
+    );
+
+    /* ============================================================
+       Reservation stepper
+       ------------------------------------------------------------
+       Each step was recorded from the original Java program. The
+       drawing shows the campus, its five stations and the list of
+       reservations.
+       ============================================================ */
+    (() => {
+      const box = document.getElementById("reservation");
+      if (!box) return;
+
+      // Where each vehicle is: "" (not listed yet), "station" or "list".
+      const STEPS = [
+        {
+          scooter: "", bike: "",
+          text: "Ana signs up as an owner and Luis as a client. The program stores each user under their student number.",
+          output: "User added successfully.",
+        },
+        {
+          scooter: "station", bike: "", wire: ["ana", "scooter"],
+          text: "Ana lists her scooter at Stefani. Its ID, 4321, is the end of her student number.",
+          output: "Vehicle registered successfully for Ana",
+        },
+        {
+          scooter: "station", bike: "station", wire: ["ana", "bike"],
+          text: "She adds a bike. The ID 4321 is taken, so this one becomes 4321-1. Two vehicles is the limit for an owner.",
+          output: "Vehicle registered successfully for Ana",
+        },
+        {
+          scooter: "station", bike: "station", wire: ["luis", "scooter"], refused: true,
+          text: "Luis asks for the scooter from 08:00 to 15:00. That is seven hours and the limit is six, so the program says no.",
+          output: "Total cost: 8.0 credits.\nCannot reserve more than 6 hours in a row.",
+        },
+        {
+          scooter: "list", bike: "station", wire: ["scooter", "list"],
+          text: "He tries 09:00 to 11:30. Two and a half hours count as three: 2 credits for the first and 1 for each of the others. The scooter leaves the station and the reservation joins the list.",
+          output: "Total cost: 4.0 credits.\nReservation created successfully for Luis",
+        },
+        {
+          scooter: "list", bike: "station", wire: ["luis", "bike"], refused: true,
+          text: "Now he wants the bike too. He already has a reservation at this station, so the program says no.",
+          output: "Total cost: 3.0 credits.\nThis user already has an active reservation. Cannot reserve another vehicle.",
+        },
+        {
+          scooter: "station", bike: "station", wire: ["list", "scooter"],
+          text: "Luis cancels. The reservation is removed and the scooter is back at Stefani, ready for someone else.",
+          output: "Reservation deleted and vehicle released.",
+        },
+      ];
+
+      const previous = box.querySelector('[data-step="-1"]');
+      const next = box.querySelector('[data-step="1"]');
+      const play = box.querySelector("[data-play]");
+      const count = box.querySelector(".flow-count");
+      const state = box.querySelector(".flow-state");
+      const text = box.querySelector(".flow-text");
+      const output = box.querySelector(".flow-output");
+      let current = 0;
+
+      /* ---------- Isometric drawing ----------
+         A round campus: a loop road, five stations next to their buildings
+         and a plaza in the middle where Ana and Luis are. */
+      const svg = box.querySelector(".flow-svg");
+      const NS = "http://www.w3.org/2000/svg";
+      const iso = (a, b, z = 0) => [400 + 0.866 * (a - b), 262 + 0.5 * (a + b) - z];
+      const draw = (tag, attrs, parent, content) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (content) el.textContent = content;
+        parent.appendChild(el);
+        return el;
+      };
+      const pts = (list) => list.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+      const curve = (points) => "M" + points.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L");
+
+      // Outlines on the ground, listed clockwise as seen from above.
+      const circle = (a, b, r, n = 48) =>
+        Array.from({ length: n }, (_, i) => {
+          const t = (i * 2 * Math.PI) / n;
+          return [a + r * Math.cos(t), b + r * Math.sin(t)];
+        });
+      const rounded = (a0, a1, b0, b1, r, r2 = r) => {
+        const corner = (a, b, from, radius) =>
+          Array.from({ length: 13 }, (_, i) => {
+            const t = from + (i * Math.PI) / 24;
+            return [a + radius * Math.cos(t), b + radius * Math.sin(t)];
+          });
+        return [
+          ...corner(a1 - r2, b1 - r2, 0, r2), ...corner(a0 + r, b1 - r, Math.PI / 2, r),
+          ...corner(a0 + r, b0 + r, Math.PI, r), ...corner(a1 - r2, b0 + r2, -Math.PI / 2, r2),
+        ];
+      };
+      // A solid with that outline. The light comes from the left, so each
+      // side gets its shade from the direction it faces.
+      const mix = (from, to, k) =>
+        "#" + [1, 3, 5].map((i) => {
+          const [x, y] = [from, to].map((c) => parseInt(c.slice(i, i + 2), 16));
+          return Math.round(x + (y - x) * k).toString(16).padStart(2, "0");
+        }).join("");
+      const solid = (parent, outline, z0, z1, { light, dark, top, line = "none" }) => {
+        outline.forEach((p, i) => {
+          const q = outline[(i + 1) % outline.length];
+          const [na, nb] = [q[1] - p[1], p[0] - q[0]];
+          if (na + nb <= 0) return; // faces away
+          const fill = mix(light, dark, Math.min(1, Math.max(0, 0.5 + (na - nb) / (2 * Math.hypot(na, nb)))));
+          draw("polygon", {
+            points: pts([iso(...p, z1), iso(...q, z1), iso(...q, z0), iso(...p, z0)]), fill, stroke: fill, "stroke-width": 0.8,
+          }, parent);
+        });
+        return draw("polygon", { points: pts(outline.map((p) => iso(...p, z1))), fill: top, stroke: line, "stroke-linejoin": "round" }, parent);
+      };
+      const STONE = { light: "#26313d", dark: "#161d26", top: "#2a3542", line: "#3a4756" };
+      const TEAL = { light: "#2f6d77", dark: "#1b4149", top: "#3f909c", line: "#6fcbd6" };
+      const GROUND = { light: "#141b24", dark: "#0b1016", top: "#18202a", line: "#26303b" };
+      const label = (parent, [x, y], content, attrs = {}) =>
+        draw("text", {
+          class: "small-label", x: x.toFixed(1), y: y.toFixed(1), "font-size": 14, "text-anchor": "middle", fill: "#e2e8f0", ...attrs,
+        }, parent, content);
+      const polar = (degrees, r) => [r * Math.cos((degrees * Math.PI) / 180), r * Math.sin((degrees * Math.PI) / 180)];
+      const flatShape = (parent, outline, attrs) => draw("polygon", { points: pts(outline.map((p) => iso(...p))), ...attrs }, parent);
+
+      // Ground, with a slightly irregular edge, and the loop road.
+      const edge = Array.from({ length: 96 }, (_, i) => {
+        const t = (i * 360) / 96;
+        return polar(t, 304 + 7 * Math.sin((t * 3 * Math.PI) / 180) + 4 * Math.cos((t * 5 * Math.PI) / 180));
+      });
+      solid(svg, edge, -16, 0, GROUND);
+      flatShape(svg, circle(0, 0, 212, 72), { fill: "#0f151c", stroke: "#2c3846" });
+      flatShape(svg, circle(0, 0, 178, 72), { fill: "#18202a", stroke: "#2c3846" });
+      flatShape(svg, circle(0, 0, 195, 72), { fill: "none", stroke: "#3a4756", "stroke-dasharray": "10 10" });
+      flatShape(svg, circle(-52, 52, 74), { fill: "#1d2631", stroke: "#2c3846" });
+
+      const wires = draw("g", { class: "flow-wires" }, svg);
+      const scene = draw("g", {}, svg);
+      const tags = draw("g", {}, svg); // names, above everything else
+
+      // Objects are painted from back to front.
+      const standing = [];
+      const stand = (a, b, attrs = {}) => {
+        const el = draw("g", attrs, scene);
+        standing.push({ el, depth: a + b });
+        return el;
+      };
+
+      // The five stations: a round pad with a charging post inside the loop,
+      // and the building that gives it its name outside.
+      const box3 = (g, a, b, w, d, z0, z1, colors = STONE) => solid(g, rounded(a - w, a + w, b - d, b + d, 4), z0, z1, colors);
+      const windows = (g, a, b, w, d, z1) => {
+        // Rows of lights on the two visible sides.
+        for (let z = 13; z < z1 - 6; z += 13) {
+          for (let k = -w + 11; k < w - 5; k += 13) {
+            draw("path", { d: curve([iso(a + k, b + d, z), iso(a + k + 6, b + d, z)]), stroke: "#56b6c2", "stroke-width": 3, opacity: 0.45 }, g);
+          }
+          for (let k = -d + 11; k < d - 5; k += 13) {
+            draw("path", { d: curve([iso(a + w, b + k, z), iso(a + w, b + k + 6, z)]), stroke: "#56b6c2", "stroke-width": 3, opacity: 0.25 }, g);
+          }
+        }
+      };
+      const STATIONS = [
+        { angle: 180, padAngle: 197, name: "Centro de Estudiantes", capacity: 90, build: (g, a, b) => {
+          box3(g, a, b, 26, 42, 0, 30); windows(g, a, b, 26, 42, 30); box3(g, a - 6, b - 10, 16, 24, 30, 50); } },
+        { angle: 236, name: "Biología", capacity: 35, build: (g, a, b) => {
+          solid(g, circle(a, b, 28), 0, 40, STONE); solid(g, circle(a, b, 17), 40, 52, STONE); } },
+        { angle: 292, name: "Ingeniería Química", capacity: 45, build: (g, a, b) => {
+          box3(g, a, b, 36, 22, 0, 34); windows(g, a, b, 36, 22, 34);
+          solid(g, circle(a - 16, b - 4, 7, 20), 34, 66, STONE); solid(g, circle(a + 8, b - 4, 7, 20), 34, 58, STONE); } },
+        { angle: 0, name: "Stefani", capacity: 40, main: true, build: (g, a, b) => {
+          box3(g, a, b, 24, 46, 0, 46, { ...STONE, line: "#56b6c2" }); windows(g, a, b, 24, 46, 46); } },
+        { angle: 62, name: "Administración de Empresas", capacity: 45, build: (g, a, b) => {
+          box3(g, a, b, 40, 20, 0, 24); windows(g, a, b, 40, 20, 24); box3(g, a + 14, b, 22, 16, 24, 38); } },
+      ];
+      let parked;
+      STATIONS.forEach(({ angle, padAngle = angle, name, capacity, main, build }) => {
+        const [pa, pb] = main ? [118, 0] : polar(padAngle, 146);
+        const radius = main ? 58 : 24;
+        // Path from the pad to the road, then the pad itself.
+        const pad = flatShape(svg, circle(pa, pb, radius), {
+          fill: main ? "#1a343b" : "#1d2631", stroke: main ? "#56b6c2" : "#3a4756", "stroke-width": main ? 2 : 1,
+        });
+        svg.insertBefore(pad, wires);
+        const [qa, qb] = main ? [150, 36] : [pa, pb];
+        const post = stand(qa, qb);
+        solid(post, circle(qa, qb, 8, 24), 0, 34, main ? TEAL : STONE);
+        const [x, y] = iso(qa, qb, 17);
+        draw("path", { d: `M${x + 2} ${y - 9}l-7 10.5h4.5l-1.500 7.5 7-10.500h-4.500z`, fill: main ? "#e2e8f0" : "#56b6c2" }, post);
+
+        const [a, b] = polar(angle, main ? 262 : 254);
+        build(stand(a, b), a, b);
+        const [tx, ty] = iso(a, b, { 180: 92, 236: 86, 292: 106, 0: 110, 62: 0 }[angle]);
+        const low = angle === 62; // in front: the name goes below
+        label(tags, [tx, low ? ty + 74 : ty], name, main ? { "font-weight": 700 } : { "font-size": 13, fill: "#94a3b3" });
+        const total = label(tags, [tx, low ? ty + 90 : ty + 16], `0 / ${capacity}`, { "font-size": 13, fill: main ? "#56b6c2" : "#94a3b3" });
+        if (main) parked = total;
+      });
+
+      // Trees.
+      [
+        [205, 268, 1], [222, 274, 0.8], [152, 262, 0.9], [264, 262, 1], [274, 274, 0.8], [326, 264, 1], [338, 274, 0.8], [28, 268, 0.9],
+        [40, 274, 1], [90, 262, 0.8], [104, 270, 1], [124, 274, 0.8], [140, 270, 1], [262, 118, 0.8], [322, 128, 1], [38, 146, 0.8],
+      ].forEach(([degrees, r, size]) => {
+        const [a, b] = polar(degrees, r);
+        const g = stand(a, b);
+        const [x, y] = iso(a, b);
+        draw("ellipse", { cx: x, cy: y, rx: 11 * size, ry: 5.5 * size, fill: "#0d1117", opacity: 0.6 }, g);
+        draw("path", { d: `M${x} ${y}v${-12 * size}`, stroke: "#4a5868", "stroke-width": 3 }, g);
+        draw("circle", { cx: x, cy: y - 22 * size, r: 13 * size, fill: "#1b3a3b" }, g);
+        draw("circle", { cx: x - 3 * size, cy: y - 25 * size, r: 8.5 * size, fill: "#26504f" }, g);
+      });
+
+      // People, on the plaza.
+      const PLACES = { ana: [-100, 60], luis: [-22, 60], scooter: [90, 24], bike: [140, -12], list: [40, 72] };
+      const person = (id, name, role, main) => {
+        const [a, b] = PLACES[id];
+        const g = stand(a, b);
+        const [x, y] = iso(a, b);
+        const [body, shade] = main ? ["#3f909c", "#24505a"] : ["#64748b", "#3a4756"];
+        draw("ellipse", { cx: x, cy: y, rx: 14, ry: 7, fill: "#0d1117", opacity: 0.6 }, g);
+        draw("path", { d: `M${x - 5} ${y - 1}V${y - 16}M${x + 5} ${y - 1}V${y - 16}`, stroke: shade, "stroke-width": 7, "stroke-linecap": "round" }, g);
+        draw("path", { d: `M${x - 11} ${y - 16}V${y - 32}a8 8 0 0 1 8 -8h6a8 8 0 0 1 8 8V${y - 16}a4 4 0 0 1 -4 4h-14a4 4 0 0 1 -4 -4z`, fill: body }, g);
+        draw("circle", { cx: x, cy: y - 49, r: 8.5, fill: "#cbd5e1" }, g);
+        draw("path", { d: `M${x - 8.500} ${y - 50}a8.500 8.500 0 0 1 17 0q-8 -5 -17 0z`, fill: shade }, g);
+        label(tags, [x, y - 80], name, { "font-weight": 700 });
+        label(tags, [x, y - 65], role, { "font-size": 13, fill: "#94a3b3" });
+      };
+      person("ana", "Ana", "owner", true);
+      person("luis", "Luis", "client", false);
+
+      // Vehicles.
+      const vehicle = (id, name, art) => {
+        const [a, b] = PLACES[id];
+        const g = stand(a, b, { class: "flow-item" });
+        const [x, y] = iso(a, b);
+        draw("ellipse", { cx: 0, cy: 0, rx: 36, ry: 8, transform: `translate(${x} ${y}) rotate(30)`, fill: "#0d1117", opacity: 0.6 }, g);
+        const body = draw("g", {
+          transform: `matrix(0.866 0.5 0 1 ${x.toFixed(1)} ${y.toFixed(1)})`,
+          fill: "none", stroke: "#e2e8f0", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round",
+        }, g);
+        art.wheels.forEach(([cx, r]) => draw("circle", { cx, cy: -r, r, fill: "#0d1117", stroke: "#94a3b3" }, body));
+        draw("path", { d: art.path }, body);
+        draw("path", { d: art.accent, stroke: "#56b6c2", "stroke-width": 6 }, body);
+        const tag = draw("g", { class: "flow-item" }, tags);
+        label(tag, [x + art.dx, y - 62], name, { "font-weight": 700 });
+        return { id, el: g, tag };
+      };
+      const vehicles = [
+        vehicle("scooter", "4321", {
+          wheels: [[-22, 7], [22, 7]], dx: 0,
+          path: "M13 -9L18 -14L10 -48M3 -49L16 -47", accent: "M-13 -9H13",
+        }),
+        vehicle("bike", "4321-1", {
+          wheels: [[-20, 12], [20, 12]], dx: 0,
+          path: "M-20 -12L-7 -31H13L0 -12H-20M0 -12L-9 -37M20 -12L12 -41L19 -43", accent: "M-14 -38H-4",
+        }),
+      ];
+
+      // The reservations list: linked rings in front of the campus.
+      const NODES = [[44, 500], [86, 513], [128, 526]];
+      const chain = draw("g", {}, svg);
+      draw("path", { d: curve(NODES), stroke: "#3a4756", "stroke-width": 4 }, chain);
+      const nodes = NODES.map(([cx, cy]) =>
+        draw("ellipse", { cx, cy, rx: 17, ry: 10, fill: "#141b24", stroke: "#3a4756", "stroke-width": 2.5 }, chain)
+      );
+      const heading = label(chain, [24, 424], "reservations", { "text-anchor": "start", "font-weight": 700, fill: "#94a3b3" });
+      draw("tspan", { x: 24, dy: 17, "font-weight": 400, fill: "#56b6c2" }, heading, "LinkedList");
+      const entry = label(chain, [24, 462], "", { "text-anchor": "start", "font-size": 13 });
+      const entryTime = label(chain, [24, 479], "", { "text-anchor": "start", "font-size": 13, fill: "#56b6c2" });
+
+      // Paint order. A vehicle's depth changes when it moves.
+      const sortScene = () => {
+        standing.sort((p, q) => p.depth - q.depth).forEach(({ el }) => scene.appendChild(el));
+      };
+      sortScene();
+
+      // Requests and moves are curved lines on the ground.
+      const wire = ([from, to], refused) => {
+        const [a0, b0] = PLACES[from === "list" ? "list" : from];
+        const [a1, b1] = PLACES[to];
+        // Lines to a station stop at the edge of its pad.
+        const goal = refused ? [a1 < 120 ? 74 : 104, a1 < 120 ? 46 : 62] : [a1, b1];
+        const [p, q, r] = [iso(a0, b0), iso((a0 + a1) / 2 + 26, (b0 + b1) / 2 + 40), iso(...goal)];
+        const d = `M${p.join(" ")} Q${q.join(" ")} ${r.join(" ")}`;
+        const g = draw("g", {}, wires);
+        const color = refused ? "#94a3b3" : "#56b6c2";
+        draw("path", { d, fill: "none", stroke: color, "stroke-width": 2.5, "stroke-dasharray": "6 5" }, g);
+        if (refused) {
+          const [x, y] = r;
+          draw("circle", { cx: x, cy: y, r: 12, fill: "#0d1117", stroke: "#e2e8f0", "stroke-width": 2 }, g);
+          draw("path", { d: `M${x - 4.500} ${y - 4.500}l9 9m0 -9l-9 9`, stroke: "#e2e8f0", "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+          return;
+        }
+        const packet = draw("circle", { class: "packet", r: 5, fill: "#e2e8f0", stroke: color, "stroke-width": 2 }, g);
+        draw("animateMotion", { dur: "1.6s", repeatCount: "indefinite", path: d }, packet);
+      };
+
+      const names = { scooter: "scooter 4321", bike: "bike 4321-1" };
+      const render = () => {
+        const step = STEPS[current];
+        const at = (place) => ["scooter", "bike"].filter((id) => step[id] === place);
+
+        vehicles.forEach(({ id, el, tag }) => {
+          // Before it is listed, a vehicle waits next to its owner. While it
+          // is reserved, it is next to Luis.
+          const [a, b] = PLACES[step[id] === "list" ? "list" : step[id] ? id : "ana"];
+          const [x, y] = iso(a, b);
+          const [x0, y0] = iso(...PLACES[id]);
+          [el, tag].forEach((part) => {
+            part.style.transform = `translate(${(x - x0).toFixed(1)}px, ${(y - y0).toFixed(1)}px)`;
+            part.style.opacity = step[id] ? 1 : 0;
+          });
+          standing.find((item) => item.el === el).depth = a + b;
+        });
+        sortScene();
+        const reserved = at("list").length > 0;
+        nodes[0].setAttribute("fill", reserved ? "#3f909c" : "#141b24");
+        nodes[0].setAttribute("stroke", reserved ? "#6fcbd6" : "#3a4756");
+        entry.textContent = reserved ? "Luis, 4321" : "empty";
+        entry.setAttribute("fill", reserved ? "#e2e8f0" : "#94a3b3");
+        entryTime.textContent = reserved ? "09:00–11:30" : "";
+        wires.replaceChildren();
+        if (step.wire) wire(step.wire, step.refused);
+        parked.textContent = `${at("station").length} / 40`;
+
+        const rows = [
+          ["users", "Ana, Luis"],
+          ["Stefani", at("station").map((id) => names[id]).join(", ") || "empty"],
+          ["reservations", at("list").map((id) => `Luis, ${names[id]}, 09:00–11:30`).join(", ") || "none"],
+        ];
+        state.replaceChildren(
+          ...rows.map(([term, value]) => {
+            const row = document.createElement("div");
+            const dt = document.createElement("dt");
+            const dd = document.createElement("dd");
+            dt.textContent = term;
+            dd.textContent = value;
+            row.append(dt, dd);
+            return row;
+          })
+        );
+        text.textContent = step.text;
+        output.textContent = step.output;
+        count.textContent = `step ${current + 1} of ${STEPS.length}`;
+        previous.disabled = current === 0;
+        next.textContent = current === STEPS.length - 1 ? "Start again" : "Next step";
+      };
+
+      // Play advances on its own, slowly enough to read each step.
+      let timer = null;
+      const stop = () => {
+        clearInterval(timer);
+        timer = null;
+        play.textContent = "Play";
+      };
+      const go = (step) => {
+        current = step;
+        render();
+      };
+
+      previous.addEventListener("click", () => {
+        stop();
+        go(Math.max(0, current - 1));
+      });
+      next.addEventListener("click", () => {
+        stop();
+        go((current + 1) % STEPS.length);
+      });
+      play.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          return;
+        }
+        play.textContent = "Pause";
+        go((current + 1) % STEPS.length);
+        if (current === STEPS.length - 1) {
+          stop();
+          return;
+        }
+        timer = setInterval(() => {
+          go(current + 1);
+          if (current === STEPS.length - 1) stop();
+        }, 5000);
+      });
+
+      render();
+      box.hidden = false;
+    })();
+
+    /* ============================================================
+       Logo replay
+       ------------------------------------------------------------
+       Clicking the logo replays a short version of the drawing. A
+       replay always finishes before the next one can start. Off for
+       reduced motion.
+       ============================================================ */
+    (() => {
+      const logo = document.querySelector(".nav-logo");
+      const link = logo && logo.closest("a");
+      if (!logo || !link) return;
+
+      const root = document.documentElement;
+      // Once the first-visit drawing has finished, drop its class so it can
+      // never restart when the replay class comes and goes.
+      if (root.classList.contains("logo-intro")) {
+        setTimeout(() => root.classList.remove("logo-intro"), 1600);
+      }
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let running = false;
+
+      const replay = () => {
+        if (running || reducedMotion.matches || root.classList.contains("logo-intro")) return;
+        running = true;
+        logo.classList.add("logo-replay");
+        setTimeout(() => {
+          logo.classList.remove("logo-replay");
+          running = false;
+        }, 800);
+      };
+
+      // Clicking the logo (mouse, touch, or Enter on the keyboard) replays it.
+      link.addEventListener("click", replay);
+    })();
+  </script>
+</body>
+</html>

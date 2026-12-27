@@ -1477,7 +1477,7 @@
           "that maps vehicle routes and answers questions about fleet data.",
         metric: { value: "28", label: "REST endpoints · Google Cloud Run" },
         language: "Python",
-        tags: ["FastAPI", "PostGIS", "Streamlit", "MCP"],
+        tags: ["FastAPI", "PostGIS", "Streamlit", "Gemini API"],
         url: "https://github.com/DBSpring26/db-project-spring2026-cartracking-3neuronas",
         detailUrl: "car-tracking.html",
         demoUrl: "https://cartracking-web-ggyctp2uqq-ue.a.run.app/",
@@ -1504,14 +1504,15 @@
         featured: true,
       },
       {
-        name: "EV Charging Station Reservation System",
+        name: "Personal Electric Vehicle Reservation System",
         description:
-          "Reservations for UPRM charging stations, with conflict detection, " +
-          "an automatic wait queue and undo.",
-        metric: { value: "5", label: "charging stations on campus" },
+          "A Java console app where students share electric bikes, scooters " +
+          "and skateboards, and reserve them by the hour.",
+        metric: { value: "5", label: "stations on campus" },
         language: "Java",
         tags: ["Java", "Data Structures"],
         url: "https://github.com/jorge-burgos10/EV-Charging-Station-Reservation-System",
+        detailUrl: "ev-charging.html",
         image: "images/covers/ev-charging.svg",
         coverTitle: "ev-charging",
         coverNote: "5 stations · UPRM",
@@ -1519,8 +1520,8 @@
       {
         name: "PA-RISC Pipelined Processor",
         description:
-          "A pipelined processor in Verilog with hazard detection and a test " +
-          "bench that runs binary programs.",
+          "I built the hazard detection and forwarding for a team’s 32-bit " +
+          "processor in Verilog, based on HP’s PA-RISC. It runs machine code.",
         metric: { value: "5", label: "pipeline stages · 32-bit ALU" },
         language: "Verilog",
         tags: ["Verilog", "Icarus Verilog", "Computer Architecture"],
@@ -1684,7 +1685,7 @@
     const cameFromCaseStudy = (() => {
       try {
         const from = new URL(document.referrer);
-        return from.origin === location.origin && /(car-tracking|mentorpi|pa-risc|ai-portfolio)\.html$/.test(from.pathname);
+        return from.origin === location.origin && /(car-tracking|mentorpi|ev-charging|pa-risc|ai-portfolio)\.html$/.test(from.pathname);
       } catch (error) {
         return false;
       }

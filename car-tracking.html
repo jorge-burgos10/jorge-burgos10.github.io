@@ -706,7 +706,7 @@
           <h3>ai assistant</h3>
           <ul class="chip-list">
             <li>Gemini API</li>
-            <li>MCP</li>
+            <li>Function calling</li>
             <li>gemini-3.5-flash-lite</li>
           </ul>
         </div>
@@ -808,8 +808,10 @@
         <p>
           An in-app chat answers natural-language questions about the fleet
           (vehicles, trips, pings, parking, statistics). It uses Google's
-          gemini-3.5-flash-lite model with an MCP server exposing the REST API as tools, keeps conversation
-          context, and refuses out-of-scope questions.
+          gemini-3.5-flash-lite model with function calling: the model picks a
+          function, the app runs it against the REST API, and the answer comes
+          from that data. It keeps conversation context and refuses
+          out-of-scope questions.
         </p>
         <div class="trace" id="assistant-trace" hidden>
           <div class="trace-questions" role="group" aria-label="Example questions"></div>
@@ -856,8 +858,9 @@
           queries in several DAOs, and documented the API.
         </li>
         <li>
-          <strong>MCP server.</strong> Built a custom MCP server and fleet-data
-          tools so the AI Assistant can answer questions by calling the API.
+          <strong>Fleet tools.</strong> Built the functions the AI Assistant
+          calls to get vehicles, trips, pings, parking areas and statistics from
+          the API.
         </li>
         <li>
           <strong>Security hygiene.</strong> Moved credentials to environment
@@ -882,9 +885,8 @@
         <li>
           <strong>AI Assistant.</strong> Built the in-app chat page that answers
           natural-language questions about the fleet using live API data,
-          integrating the Gemini API with an MCP server that exposes the REST
-          endpoints as tools, managing conversation context, and scoping answers
-          to project topics only.
+          connecting Gemini function calling to the REST API, managing
+          conversation context, and scoping answers to project topics only.
         </li>
       </ul>
     </section>
